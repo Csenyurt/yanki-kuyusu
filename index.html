@@ -47,6 +47,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;
 .pcode{font:700 clamp(36px,7vw,64px) "Pixelify Sans",monospace!important;color:var(--gold)!important;letter-spacing:.14em;margin:0 0 6px!important}
 .card input{font:700 20px Rubik,sans-serif;padding:8px 12px;min-height:44px;border-radius:10px;border:2px solid #3a6359;background:#0b1716;color:var(--ink);width:8em;text-transform:uppercase;text-align:center;letter-spacing:.1em}
 .card input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.mutb{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:6;font:500 13px Rubik,sans-serif;background:#3a1710;color:#ffd9cc;border:1px solid var(--coral);padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap}.mutb[hidden]{display:none}
 .kol{position:absolute;left:50%;top:64px;transform:translateX(-50%);font:700 clamp(30px,5vw,56px) "Pixelify Sans",monospace;color:var(--ink);text-shadow:0 3px 0 #000a;pointer-events:none}.kol:empty{display:none}.kol.red{color:var(--coral)}
 .adm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
 .adm button{font-size:clamp(13px,1.6vw,16px);padding:8px 10px;min-height:42px;background:#16302b;color:var(--ink);box-shadow:0 4px 0 #0a1715,0 0 0 2px #3a6359 inset}
@@ -120,6 +121,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
     <div class="msg" id="msg"></div>
     <div class="kol" id="kolE"></div>
     <div class="plist" id="plist"></div>
+    <div class="mutb" id="mutB" hidden>Ses kapalı · açmak için M</div>
     <div class="cel" id="celE" aria-live="polite"></div>
     <div class="tjoy" id="tjoy" aria-hidden="true"><i id="tknob"></i></div>
     <div class="tbtns" id="touch"><button class="bl" data-k="r" hidden>Çek</button><button data-k="c">Tutun</button><button data-k="x">Atıl</button><button class="g" data-k="g">Yetenek</button><button class="j" data-k="j">Zıpla</button></div>
@@ -174,7 +176,7 @@ for(const u of ['https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.j
 if(!THREE||!THREE.WebGLRenderer)window.__err('3D motoru yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.');
 else{window.__ok=1;
 const $=s=>document.querySelector(s),V=THREE.Vector3;
-const cv=$('#cv'),ov=$('#ov'),frame=$('#frame'),hpE=$('#hp'),gfE=$('#gf'),flE=$('#fl'),xh=$('#xh'),hintE=$('#hint'),wfE=$('#wf'),wfi=$('#wfi'),wfl=$('#wfl'),itE=$('#items'),msg=$('#msg'),lobbyB=$('#lobbyB'),adminB=$('#adminB'),topB=$('#topB'),kolE=$('#kolE'),plistE=$('#plist'),celE=$('#celE');
+const cv=$('#cv'),ov=$('#ov'),frame=$('#frame'),hpE=$('#hp'),gfE=$('#gf'),flE=$('#fl'),xh=$('#xh'),hintE=$('#hint'),wfE=$('#wf'),wfi=$('#wfi'),wfl=$('#wfl'),itE=$('#items'),msg=$('#msg'),lobbyB=$('#lobbyB'),adminB=$('#adminB'),topB=$('#topB'),kolE=$('#kolE'),plistE=$('#plist'),celE=$('#celE'),mutB=$('#mutB');
 const GRAV=32,JV=12,RUN=8.5,DASHV=24,H={x:.38,y:.9,z:.38},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){ov.innerHTML='<div class="card"><h2>3D desteklenmiyor</h2><p>Tarayıcın WebGL açamadı. Başka bir tarayıcı dene.</p></div>';throw e}
 R.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -256,15 +258,16 @@ const X2=()=>run.cls==='avci'?2:1;
 const held=()=>!!(keys.KeyE||lmb||tch.g);
 // ---- ses
 let ac,sfxG,musG,mastG,windG,nbuf;
-function wire(){mastG=ac.createGain();const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;mastG.connect(cp).connect(ac.destination);sfxG=ac.createGain();sfxG.connect(mastG);musG=ac.createGain();musG.connect(mastG);
+function wire(){mastG=ac.createGain();const cp=ac.createDynamicsCompressor();cp.threshold.value=-9;cp.knee.value=6;cp.ratio.value=12;cp.attack.value=.002;mastG.connect(cp).connect(ac.destination);sfxG=ac.createGain();sfxG.connect(mastG);musG=ac.createGain();musG.connect(mastG);
  const n=ac.sampleRate*2|0;nbuf=ac.createBuffer(1,n,ac.sampleRate);const ch=nbuf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;
  const w=ac.createBufferSource(),f=ac.createBiquadFilter();w.buffer=nbuf;w.loop=true;f.type='bandpass';f.frequency.value=520;f.Q.value=.6;windG=ac.createGain();windG.gain.value=0;w.connect(f).connect(windG).connect(sfxG);w.start();setVol()}
-function setVol(){if(!ac)return;mastG.gain.value=muted?0:1;sfxG.gain.value=1.7*SAVE.sfx/2;musG.gain.value=1.3*SAVE.mus/2}
-function AC(){if(!ac){ac=new AudioContext();wire()}if(ac.state==='suspended'&&!document.hidden)ac.resume().catch(()=>{});return ac}
+function setVol(){if(!ac)return;mastG.gain.value=muted?0:1;sfxG.gain.value=[0,.45,1][SAVE.sfx];musG.gain.value=[0,.25,.55][SAVE.mus]}
+function AC(){if(!ac){ac=new AudioContext();wire()}if(ac.state!=='running'&&ac.state!=='closed'&&!document.hidden)ac.resume().catch(()=>{});return ac}
 for(const ev of ['pointerdown','keydown','touchend'])addEventListener(ev,()=>{try{AC()}catch(e){}},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(ac&&document.hidden)ac.suspend().catch(()=>{});else if(ac)ac.resume().catch(()=>{})});
-function snd(f,d,type='square',v=.05,f2){if(muted||!SAVE.sfx)return;try{AC();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(sfxG);o.start(t);o.stop(t+d)}catch(e){}}
-function noise(d,v,f0,f1){if(muted||!SAVE.sfx)return;try{AC();nz(ac.currentTime,d,v,f0,f1,3,sfxG)}catch(e){}}
+const loud=(v,r,k)=>k*Math.pow(v/r,.6);
+function snd(f,d,type='square',v=.05,f2){if(muted||!SAVE.sfx)return;try{AC();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),a=loud(v,.05,type==='sine'||type==='triangle'?.42:.26);o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(a,t);g.gain.setValueAtTime(a,t+d*.25);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(sfxG);o.start(t);o.stop(t+d)}catch(e){}}
+function noise(d,v,f0,f1){if(muted||!SAVE.sfx)return;try{AC();nz(ac.currentTime,d,loud(v,.3,1.5),f0,f1,3,sfxG)}catch(e){}}
 function nz(t,d,v,f0,f1,q,out){const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nbuf;bp.type='bandpass';bp.Q.value=q;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(bp).connect(g).connect(out);s.start(t,Math.random()*(1.95-Math.min(d,1.9)));s.stop(t+d)}
 // ---- müzik: oyunun kendi bestesi, adım adım çalınır
 const CHR=[[57,60,64],[53,57,60],[48,55,64],[55,59,62],[57,60,64],[53,57,60],[50,57,65],[52,56,59]],ARP=[0,1,2,3,2,1,2,1],
@@ -283,12 +286,26 @@ function musStep(i,t,md){const k=i&7,bar=(i>>3)&7,c=CHR[bar],L=md==='calm'?.36:m
  return L}
 let musI=0,musT=0,musM='';
 function musMode(){if(state!=='play')return 'calm';if(cad&&(cad.st==='alarm'||cad.st==='done'))return '';if((cad&&cad.st==='chase')||(cel&&cel.st==='crys')||ents.some(e=>e.t==='gong'&&e.alive&&e.angry>0))return 'tense';return 'play'}
+// Cadence'ın bitmeyen bağırması: "roooriiiiraaaaa oooooo aaaaaaaa". Ses telleri (testere dişi + hırıltı) ünlülere göre değişen süzgeçlerden geçer
+const VOW={r:[420,1150,2300],o:[480,860,2500],i:[310,2250,3050],a:[780,1250,2650]},YELL=[['r',.2,95,105],['o',.85,118,150],['r',.16,130,120],['i',.85,190,240],['r',.16,150,140],['a',1.15,215,150],['o',1.25,120,165],['a',1.7,170,255]];
+let roar=null;
+function roarMake(){const out=ac.createGain(),pre=ac.createGain(),am=ac.createGain(),sh=ac.createWaveShaper(),cv2=new Float32Array(257);for(let i=0;i<257;i++)cv2[i]=Math.tanh((i/128-1)*2.6);sh.curve=cv2;out.gain.value=0;am.gain.value=.72;
+ const o1=ac.createOscillator(),o2=ac.createOscillator(),n=ac.createBufferSource(),ng=ac.createGain(),vib=ac.createOscillator(),vg=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();
+ o1.type=o2.type='sawtooth';o2.detune.value=-1190;n.buffer=nbuf;n.loop=true;ng.gain.value=.22;vib.frequency.value=6.2;vg.gain.value=38;lfo.type='triangle';lfo.frequency.value=31;lg.gain.value=.2;
+ vib.connect(vg);vg.connect(o1.detune);vg.connect(o2.detune);lfo.connect(lg).connect(am.gain);o1.connect(pre);o2.connect(pre);n.connect(ng).connect(pre);pre.gain.value=.8;
+ const F=[0,1,2].map(k=>{const f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.Q.value=[5,8,9][k];f.frequency.value=VOW.r[k];g.gain.value=[2.2,1.9,1.1][k];pre.connect(f).connect(g).connect(sh);return f});
+ sh.connect(am).connect(out).connect(sfxG);const N=[o1,o2,n,vib,lfo];for(const x of N)x.start();return{out,o1,o2,lg,lfo,F,N,t:0,i:0}}
+function roarSeg(R,t){const [w,d,p0,p1]=YELL[R.i++%YELL.length],e=Math.min(.07,d*.4);for(const o of [R.o1,R.o2]){o.frequency.setTargetAtTime(p0,t,.02);o.frequency.setValueAtTime(p0,t+.1);o.frequency.linearRampToValueAtTime(p1,t+d)}
+ R.F.forEach((f,k)=>f.frequency.setTargetAtTime(VOW[w][k],t,e/2));R.lg.gain.setTargetAtTime(w==='r'?.7:.2,t,.02);R.lfo.frequency.setTargetAtTime(w==='r'?24:33,t,.02);return d}
+function roarTick(n){const on=state==='play'&&!!cad&&cad.st==='chase'&&SAVE.sfx>0;if(!on){if(roar){const R=roar;roar=null;R.out.gain.cancelScheduledValues(n);R.out.gain.setTargetAtTime(0,n,.06);for(const x of R.N)x.stop(n+.5)}return}
+ if(!roar){roar=roarMake();roar.t=n+.02}const R=roar;if(R.t<n)R.t=n+.02;while(R.t<n+.3)R.t+=roarSeg(R,R.t);
+ R.out.gain.setTargetAtTime(clamp(1.15-cad.p.distanceTo(pos)/45,.45,1)*.38,n,.08)}
 let stepD=0,stepF=0;
-function audioTick(dt){if(!ac||ac.state!=='running')return;const n=ac.currentTime,md=musMode();
+function audioTick(dt){mutB.hidden=!muted;if(!ac||ac.state!=='running')return;const n=ac.currentTime,md=musMode();roarTick(n);
  if(md!==musM){musM=md;musI=0;musT=Math.max(musT,n+.05)}if(musT<n)musT=n+.05;
  if(md&&SAVE.mus&&!muted)while(musT<n+.18){musT+=musStep(musI++,musT,md)}
- const pl=state==='play',sp=pl?vel.length():0;windG.gain.setTargetAtTime(pl&&!gnd&&!cl?clamp((sp-8)*.012,0,.22):0,n,.12);
- if(pl&&(gnd||cl)&&dashT<=0){const h=cl?wish.length()*RUN*.6:Math.hypot(vel.x,vel.z);if(h>1.5){stepD+=h*dt;if(stepD>2.5){stepD=0;stepF^=1;noise(.07,cl?.1:.2,stepF?420:340,160);snd(stepF?105:92,.06,'sine',.05,60)}}else stepD=1.6}}
+ const pl=state==='play',sp=pl?vel.length():0;windG.gain.setTargetAtTime(pl&&!gnd&&!cl?clamp((sp-8)*.03,0,.5):0,n,.12);
+ if(pl&&(gnd||cl)&&dashT<=0){const h=cl?wish.length()*RUN*.6:Math.hypot(vel.x,vel.z);if(h>1.5){stepD+=h*dt;if(stepD>2.5){stepD=0;stepF^=1;noise(.07,cl?.025:.045,stepF?420:340,160);snd(stepF?105:92,.06,'sine',.012,60)}}else stepD=1.6}}
 // ---- oyuncu
 const pl=new THREE.Group(),plIn=new THREE.Group();pl.add(plIn);scene.add(pl);
 plIn.add(new THREE.Mesh(CAPS,M.cream));
@@ -662,7 +679,7 @@ function update(dt){
   if(moveAxis('x',vel.x*dt,st))vel.x=0;
   if(moveAxis('z',vel.z*dt,st))vel.z=0;
   const hy=moveAxis('y',vel.y*dt);
-  if(hy){if(vel.y<=0){if(!prevG&&vel.y<-5){const v=Math.min(1,-vel.y/24);noise(.14,.25+v*.4,500,110);snd(120,.13,'sine',.05+v*.08,45)}gnd=hy;vel.y=0}else if(gr||keys.KeyF||tch.rmb||hy.kind==='pad')startCling(hy);else vel.y=0}
+  if(hy){if(vel.y<=0){if(!prevG&&vel.y<-5){const v=Math.min(1,-vel.y/24);noise(.14,.06+v*.2,500,110);snd(120,.13,'sine',.02+v*.04,45)}gnd=hy;vel.y=0}else if(gr||keys.KeyF||tch.rmb||hy.kind==='pad')startCling(hy);else vel.y=0}
   if(gr){run.fluid-=(gr.sky?10.25:6)*dt;if(run.fluid<=0){run.fluid=0;gr=null;say('Ağ koptu: ağ sıvın bitti');snd(200,.15,'sawtooth',.04,80)}}
   if(gr&&!cl){const rl=gr.under?7:gnd?10:ropeLen>9?5:0;ropeLen=Math.max(1.4,ropeLen-rl*run.reel*dt);
    if(gr.box&&gr.box.kind==='pad'){ropeLen=Math.max(1.4,ropeLen-24*dt);vel.addScaledVector(tmp.copy(gr.p).sub(pos).normalize(),38*dt)}
@@ -850,7 +867,7 @@ function die(why){if(party&&state==='play'&&others().some(pAlive)){spectate();re
  state='dead';run.hp=0;unlock();gr=cl=null;puff(pos,40,'w',9);snd(220,.6,'sawtooth',.06,40);SAVE.best=Math.max(SAVE.best,run.floor);save();
  setTimeout(()=>show(`<div class="card"><h2>${why}</h2><p>Kat <span class="stat">${run.floor}</span> · <span class="stat">${run.total}</span> hediye · <span class="stat">${run.kills}</span> canavar<br>Bu oyunda <span class="stat">${run.pts}</span> puan kazandın · toplam puan <span class="stat">${SAVE.pts}</span></p><div class="row"><button data-act="go">Yeniden dene</button><button class="alt" data-act="shop">Market</button><button class="alt" data-act="lobby">Lobi</button></div></div>`),600)}
 function pause(){if(state!=='play')return;state='pause';unlock();pauseScreen()}
-function setScreen(){show(`<div class="card"><h2>Ayarlar</h2><div class="ups"><button data-set="assist" aria-pressed="${!!SAVE.assist}">Nişan yardımı<small>Kapalı: ağ tam ortadaki halkanın gösterdiği yere gider. Açık: ağ yakındaki tutunma taşına ve pede kendiliğinden yönelir.</small><b>${SAVE.assist?'Açık':'Kapalı'} · değiştirmek için bas</b></button>${[['sfx','Ses efektleri','Adım, zıplama, ağ, hediye ve canavar sesleri.'],['mus','Müzik','Arka planda çalan müzik. Kovalanınca hızlanır.']].map(([k,n,d])=>`<button data-set="${k}" aria-pressed="${SAVE[k]>0}">${n}<small>${d}</small><b>${['Kapalı','Kısık','Açık'][SAVE[k]]} · değiştirmek için bas</b></button>`).join('')}</div><div class="row" style="margin-top:14px"><button class="alt" data-act="setclose">Geri</button></div></div>`)}
+function setScreen(){show(`<div class="card"><h2>Ayarlar</h2><div class="ups"><button data-set="assist" aria-pressed="${!!SAVE.assist}">Nişan yardımı<small>Kapalı: ağ tam ortadaki halkanın gösterdiği yere gider. Açık: ağ yakındaki tutunma taşına ve pede kendiliğinden yönelir.</small><b>${SAVE.assist?'Açık':'Kapalı'} · değiştirmek için bas</b></button>${[['sfx','Ses efektleri','Adım, zıplama, ağ, hediye ve canavar sesleri.'],['mus','Müzik','Arka planda çalan müzik. Kovalanınca hızlanır.']].map(([k,n,d])=>`<button data-set="${k}" aria-pressed="${SAVE[k]>0&&!muted}">${n}<small>${d}</small><b>${muted?'M tuşuyla susturulmuş · sesi açmak için bas':['Kapalı','Kısık','Açık'][SAVE[k]]+' · değiştirmek için bas'}</b></button>`).join('')}</div><div class="row" style="margin-top:14px"><button class="alt" data-act="setclose">Geri</button></div></div>`)}
 function pauseScreen(){show(`<div class="card"><h2>Duraklatıldı</h2><div class="row"><button data-act="resume">Devam et</button><button class="alt" data-act="fs">${fsOn?'Tam ekrandan çık':'Tam ekran'}</button><button class="alt" data-act="settings">Ayarlar</button><button class="alt" data-act="admin">Admin</button><button class="alt" data-act="lobby">Lobi</button></div></div>`)}
 // tam ekran: tarayıcı izin vermezse oyun sayfanın tamamını kaplar
 let fsOn=false;const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -1006,7 +1023,7 @@ const endP=e=>{if(e.pointerType==='touch'&&TE)return;if(joy&&e.pointerId===joy.i
 addEventListener('pointerup',endP);
 $('#fsB').addEventListener('click',e=>{toggleFs();e.currentTarget.blur()});lobbyB.addEventListener('click',()=>lobby());adminB.addEventListener('click',()=>adminScreen());addEventListener('pointercancel',endP);
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;snd(560,.06,'triangle',.05,840);
- if(d.act==='go')newRun();else if(d.act==='fs')toggleFs();else if(d.act==='settings')setScreen();else if(d.act==='setclose'){if(state==='pause')pauseScreen();else titleScreen()}else if(d.set){const k=d.set;if(k==='assist')SAVE.assist=SAVE.assist?0:1;else{SAVE[k]=(SAVE[k]+2)%3;muted=false}save();setVol();snd(660,.1,'square',.04);setScreen();const q=ov.querySelector('[data-set='+k+']');if(q)q.focus({preventScroll:true})}else if(d.act==='resume')resume();else if(d.act==='shop')shopScreen();else if(d.act==='lobby'||d.act==='back')lobby();else if(d.act==='reroll')monScreen(1);else if(d.act==='admin')adminScreen();else if(d.act==='admclose')admClose();else if(d.act==='admpw')admPw();else if(d.act==='party')partyScreen();else if(d.act==='pcreate')partyJoin(Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),true);else if(d.act==='pjoin'){const i=ov.querySelector('#pcode');partyJoin(i?i.value:'')}else if(d.act==='pstart')partyStart();else if(d.act==='pleave')partyLeave();else if(d.adm)admAct(d.adm)
+ if(d.act==='go')newRun();else if(d.act==='fs')toggleFs();else if(d.act==='settings')setScreen();else if(d.act==='setclose'){if(state==='pause')pauseScreen();else titleScreen()}else if(d.set){const k=d.set;if(k==='assist')SAVE.assist=SAVE.assist?0:1;else if(muted){muted=false;if(!SAVE[k])SAVE[k]=2}else SAVE[k]=(SAVE[k]+2)%3;save();setVol();snd(660,.1,'square',.04);setScreen();const q=ov.querySelector('[data-set='+k+']');if(q)q.focus({preventScroll:true})}else if(d.act==='resume')resume();else if(d.act==='shop')shopScreen();else if(d.act==='lobby'||d.act==='back')lobby();else if(d.act==='reroll')monScreen(1);else if(d.act==='admin')adminScreen();else if(d.act==='admclose')admClose();else if(d.act==='admpw')admPw();else if(d.act==='party')partyScreen();else if(d.act==='pcreate')partyJoin(Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),true);else if(d.act==='pjoin'){const i=ov.querySelector('#pcode');partyJoin(i?i.value:'')}else if(d.act==='pstart')partyStart();else if(d.act==='pleave')partyLeave();else if(d.adm)admAct(d.adm)
  else if(d.mon)pickMon(+d.mon);else if(d.cls)clsClick(d.cls)});
 for(const b of document.querySelectorAll('#touch button')){const k=b.dataset.k;
  const down=()=>{if(state!=='play')return;b.classList.add('down');
