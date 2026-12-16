@@ -1,0 +1,11 @@
+services:
+  yanki-kuyusu:
+    build:
+      context: https://github.com/Csenyurt/yanki-kuyusu.git#main
+    pull_policy: build
+    container_name: yanki-kuyusu
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
