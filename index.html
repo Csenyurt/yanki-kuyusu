@@ -139,7 +139,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
         <dt><kbd>R</kbd></dt><dd>Çekme kemeri (Ağcı, basılı tut). Diğer mavi eşyalar kendiliğinden çalışır: pedlere bas, kürelere dokun</dd>
         <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Kamerayı çevir</dd>
         <dt><kbd>T</kbd></dt><dd>Tam ekranı aç ya da kapat (lobide ve duraklatınca düğmesi de var)</dd>
-        <dt><kbd>N</kbd></dt><dd>Fareyi göster, tekrar basınca gizle (oyun bu sırada devam eder)</dd>
+        <dt><kbd>N</kbd></dt><dd>Fareyi göster, tekrar basınca gizle. Fare serbestken sol tıka basılı tutup sürükleyince etrafa bakarsın, Ağcı'nın ağı da farenin gösterdiği yere gider (oyun bu sırada devam eder)</dd>
         <dt>Ayarlar</dt><dd>Lobide ya da oyunu duraklatınca: nişan yardımı, ses efektleri ve müzik</dd>
         <dt><kbd>P</kbd> · <kbd>M</kbd> · <kbd>K</kbd></dt><dd>Duraklat · sesi aç/kapat · admin paneli</dd>
       </dl>
@@ -423,7 +423,7 @@ function fire(){if(state!=='play'||gr)return;
  if(aim&&aim.cad)return cadWeb();
  if(gnd&&!cl){say('Ağ havadayken atılır: önce zıpla');return}
  const sky=!aim;if(run.fluid<(sky?30:25))return lowPower();run.fluid-=18;
- if(sky){cam.getWorldDirection(tmp);const D=run.range*.65,p=new V();if(SAVE.assist){tmp.y=Math.max(tmp.y,0)+.9;p.copy(pos).addScaledVector(tmp.normalize(),D)}else p.copy(cam.position).addScaledVector(tmp,tmp2.copy(pos).sub(cam.position).dot(tmp)+D);
+ if(sky){tmp.copy(ray.ray.direction);const D=run.range*.65,p=new V();if(SAVE.assist){tmp.y=Math.max(tmp.y,0)+.9;p.copy(pos).addScaledVector(tmp.normalize(),D)}else p.copy(ray.ray.origin).addScaledVector(tmp,tmp2.copy(pos).sub(ray.ray.origin).dot(tmp)+D);
   gr={p,box:null,under:false,sky:1,t:0}}
  else gr={p:aim.point.clone(),box:aim.box,under:aim.under,t:0};
  lastAb=time;const L=pos.distanceTo(gr.p);ropeLen=Math.max(1.6,L*.92);cl=null;dashT=0;
@@ -731,9 +731,10 @@ function update(dt){
 }
 // ---- akış
 let bt;function banner(a,b,d=2600){msg.innerHTML='';msg.classList.remove('pur');const x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;msg.append(x,y);msg.classList.add('show');clearTimeout(bt);bt=setTimeout(()=>msg.classList.remove('show'),d)}
-let lockFail=0,mx=null,my=null,freeM=false;
+let lockFail=0,mx=null,my=null,freeM=false,freeDrag=false;
+const AIMV=new THREE.Vector2();
 function mouseToggle(){if(state!=='play'||touchMode)return;if(freeM){mx=my=null;lock();snd(500,.06,'triangle',.04,380)}else{freeM=true;if(lmb){lmb=0;abilityUp()}unlock();snd(380,.06,'triangle',.04,500)}}
-function lock(){freeM=false;if(lockFail>2)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{lockFail++})}catch(e){lockFail++}}
+function lock(){freeM=freeDrag=false;if(lockFail>2)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{lockFail++})}catch(e){lockFail++}}
 function unlock(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
 function show(h){ov.innerHTML=h;ov.hidden=false;const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
 function mkRun(){const c=SAVE.cls;return{floor:1,cls:c,maxHp:2,hp:2,air:0,dashMul:1,spd:1,mag:0,shieldMax:0,shield:0,range:26,reel:1,fluidMax:c==='planor'?120:100,fluid:100,total:0,gold:0,kills:0,pts:0,taken:{},blue:{},cd:{q:0,g:0,c:0},mon:null}}
@@ -887,15 +888,15 @@ function animate(dt){
   splat.visible=k>=1;if(k>=1){splat.position.copy(gr.p);splat.scale.setScalar(.22+.08*Math.max(0,1-(gr.t-.09)*6))}}
  else{rope.visible=false;splat.visible=false;shooter.rotation.set(0,0,0)}
  aim=null;const web=state==='play'&&run.cls==='agci';
- if(web&&!gr){cam.updateMatrixWorld();ray.setFromCamera(CEN,cam);ray.near=Math.max(0,tmp.copy(pos).sub(cam.position).dot(ray.ray.direction));const h=ray.intersectObjects(targets,false)[0];let rh=null;
+ if(web&&!gr){cam.updateMatrixWorld();if(freeM&&mx!==null)AIMV.set(mx*2-1,1-my*2);else AIMV.copy(CEN);ray.setFromCamera(AIMV,cam);ray.near=Math.max(0,tmp.copy(pos).sub(cam.position).dot(ray.ray.direction));const h=ray.intersectObjects(targets,false)[0];let rh=null;
   if(h&&h.point.distanceTo(pos)<=run.range){const bx=h.object.userData.box||h.object.userData.boxes[h.instanceId];rh={point:h.point,box:bx,under:bx.kind!=='bar'&&!!h.face&&h.face.normal.y<-.5}}
   if(!SAVE.assist)aim=rh;else if(rh&&(rh.box.kind==='anchor'||rh.box.kind==='orb'||rh.box.kind==='pad'))aim=rh;else{let bs=-9;for(const b of boxes){if(b.kind!=='anchor'&&b.kind!=='orb'&&b.kind!=='pad')continue;tmp2.set((b.x0+b.x1)/2,b.y0,(b.z0+b.z1)/2);const d=tmp2.distanceTo(pos);if(d>run.range)continue;
    const hx=tmp2.x-pos.x,hz=tmp2.z-pos.z,hl=Math.hypot(hx,hz)||1,al=(hx*fx+hz*fz)/hl;if(al<.7)continue;const sc=al-d*.02;if(sc>bs){bs=sc;aim={point:tmp2.clone(),box:b,under:true}}}
    if(!aim)aim=rh}
   if(cad)cadAim(h)}
- xh.classList.toggle('on',!!aim);mark.visible=!!aim;if(aim){mark.position.copy(aim.point);mark.rotation.y+=dt*3}xh.style.display=state==='play'?'':'none';
+ xh.classList.toggle('on',!!aim);mark.visible=!!aim;if(aim){mark.position.copy(aim.point);mark.rotation.y+=dt*3}xh.style.display=state==='play'?'':'none';{const f=freeM&&mx!==null&&state==='play';xh.style.left=f?cv.offsetLeft+mx*cv.clientWidth+'px':'';xh.style.top=f?cv.offsetTop+my*cv.clientHeight+'px':''}
  frame.classList.toggle('tc',touchMode);frame.classList.toggle('playing',state==='play');if(state!=='play'&&joy){joy=null;jv.x=jv.y=0;joyShow()}
- const hide=state==='play'&&!touchMode&&!freeM?'none':'';if(cv.style.cursor!==hide)cv.style.cursor=hide;
+ const hide=state==='play'&&!touchMode?(freeM?(freeDrag?'grabbing':'crosshair'):'none'):'';if(cv.style.cursor!==hide)cv.style.cursor=hide;
  if(state==='play'&&!locked&&!freeM&&mx!==null){const E=.18;if(mx<E)yaw+=dt*3.4*(1-mx/E);else if(mx>1-E)yaw-=dt*3.4*(mx-1+E)/E;
   if(my<.12)pitch=clamp(pitch-dt*1.6*(1-my/.12),-.9,1.2);else if(my>.88)pitch=clamp(pitch+dt*1.6*(my-.88)/.12,-.9,1.2)}
  M.beam.opacity=.28+.1*Math.sin(time*6);
@@ -940,7 +941,7 @@ function animate(dt){
   else if(gnd&&gnd.kind!=='anchor'&&gnd.kind!=='orb'&&edgeDist(gnd)<1.1)ht='F / sağ tık: platformun altına geç';
   else if(run.fluid<c.c)ht=c.e[0].toUpperCase()+c.e.slice(1)+' az: yere, taşa ya da bir platformun altına değ';
   else if(touchMode&&time-tStart<10)ht='Sol taraf: parmağını kaydırıp yürü · sağ taraf: kaydırıp etrafa bak';
-  else if(freeM&&!touchMode)ht='Fare serbest: düğmelere basabilirsin · N: fareyi gizle ve oyuna dön';
+  else if(freeM&&!touchMode)ht='Fare serbest · sol tık basılı sürükle: etrafa bak'+(run.cls==='agci'?' · E: ağ farenin gösterdiği yere gider':'')+' · N: fareyi gizle';
   else if(!locked&&!touchMode)ht=(lockFail?'Fareyi ekranın kenarına götür: ekran dönmeye devam eder':'Oyuna tıkla: fare ortada kilitlenir')+' · E: '+{dalgic:'kendini fırlat',agci:'havadayken ağ at',planor:'havadayken süzül',avci:'hediyeleri çek'}[run.cls];
   else ht={dalgic:'E / sol tık: kendini fırlat',agci:gnd?'Zıpla, havadayken E / sol tık: ağ at':(aim?'E / sol tık (basılı): taşa ağ at':'E / sol tık (basılı): yukarı bakıp boşluğa ağ at (8 saniye dayanır)'),planor:gnd?'Zıpla, havadayken E basılı: süzül':'E / sol tık basılı: süzül',avci:'E / sol tık: hediyeleri kendine çek'}[run.cls]}
  if(state==='spec'){const t=specTarget();ht=t?'İzliyorsun: '+pName(t.P)+' · değiştirmek için ekrana tıkla':'Takım arkadaşın bekleniyor…'}
@@ -991,16 +992,17 @@ function joyShow(){if(joy){const r=frame.getBoundingClientRect();tjoy.classList.
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&TE)return;if(state==='spec'){specI++;snd(600,.06,'square',.03);return}if(state!=='play')return;
  if(e.pointerType==='touch'){const r=cv.getBoundingClientRect();if(e.clientX-r.left<r.width*.4){joy={id:e.pointerId,x:e.clientX,y:e.clientY};joyShow()}else look={id:e.pointerId,x:e.clientX,y:e.clientY};return}
+ if(freeM&&e.button===0){freeDrag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
  if(!locked){if(e.button===0&&!freeM)lock();return}
  if(e.button===0){lmb=1;abilityDown()}else if(e.button===2){tch.rmb=1;clingPress()}});
 addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'){if(TE)return;if(joy&&e.pointerId===joy.id){jv.x=clamp((e.clientX-joy.x)/50,-1,1);jv.y=clamp((e.clientY-joy.y)/50,-1,1);joyShow()}
   else if(look&&e.pointerId===look.id){yaw-=(e.clientX-look.x)*.006;pitch=clamp(pitch+(e.clientY-look.y)*.005,-.9,1.2);look.x=e.clientX;look.y=e.clientY}return}
  if(locked){yaw-=e.movementX*.0025;pitch=clamp(pitch+e.movementY*.0022,-.9,1.2)}
- else if(e.pointerType==='mouse'&&e.target===cv){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;if(state==='play'&&!freeM){yaw-=e.movementX*.005;pitch=clamp(pitch+e.movementY*.004,-.9,1.2)}}});
+ else if(e.pointerType==='mouse'&&e.target===cv){const r=cv.getBoundingClientRect();mx=clamp((e.clientX-r.left)/r.width,0,1);my=clamp((e.clientY-r.top)/r.height,0,1);if(freeDrag&&!(e.buttons&1))freeDrag=false;if(state==='play'&&(!freeM||freeDrag)){yaw-=e.movementX*.005;pitch=clamp(pitch+e.movementY*.004,-.9,1.2)}}});
 cv.addEventListener('pointerleave',()=>{mx=my=null});
 const endP=e=>{if(e.pointerType==='touch'&&TE)return;if(joy&&e.pointerId===joy.id){joy=null;jv.x=jv.y=0;joyShow()}if(look&&e.pointerId===look.id)look=null;
- if(e.pointerType!=='touch'){if(e.button===0&&lmb){lmb=0;if(state==='play')abilityUp()}if(e.button===2)tch.rmb=0}};
+ if(e.pointerType!=='touch'){if(e.button===0)freeDrag=false;if(e.button===0&&lmb){lmb=0;if(state==='play')abilityUp()}if(e.button===2)tch.rmb=0}};
 addEventListener('pointerup',endP);
 $('#fsB').addEventListener('click',e=>{toggleFs();e.currentTarget.blur()});lobbyB.addEventListener('click',()=>lobby());adminB.addEventListener('click',()=>adminScreen());addEventListener('pointercancel',endP);
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;snd(560,.06,'triangle',.05,840);
