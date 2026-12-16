@@ -151,7 +151,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
         <li><b>İki canın var.</b> Her canavar 1 can alır, boşluğa düşmek de 1 can. Yankı kalkanı bir darbeyi emer.</li>
         <li><b>Siyah hediyeleri topla.</b> %70'i toplanınca yolun sonundaki Beacon hazır olur.</li>
         <li><b>Beacon'a bas:</b> sarı ışığı yanar ve siyah hediyeler, durdukları yerlerde sarı olarak geri gelir. Süre bitince toplanmayanlar kırılır. İstediğin zaman ışığa girip sonraki kata geç.</li>
-        <li><b>Kat 15 · Cadence:</b> gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dört kollu, kocaman gözlü bir top çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir.</li>
+        <li><b>Kat 15 · Cadence:</b> gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dört kollu, kocaman gözlü bir top çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir; kovalama sırasında ağı hiç bitmez.</li>
         <li><b>Kat 40 · Celestial:</b> çiçeklerden bir dev, türlü türlü lazer yağdırır ve lazerleri tek vuruşta öldürür. 35. katta seni ziyarete gelir. Beacon'ı açmaya çalışınca onu kapatır. Haritadaki 17 mor kristalin her birinin yanında 10 saniye durup hepsini beyaza çevir.</li>
         <li><b>Kontrol noktası:</b> solda bedava bir sarı eşya seçersin, sağdaki mavi eşyaları sarı hediyelerle satın alırsın.</li>
         <li><b>Kolona:</b> geri sayım bitip gözlerini açtığında yeteneğini kullanıyor ol. Kullanmazsan kızarır ve 1 canını alır.</li>
@@ -214,7 +214,7 @@ const mesh=(g,m,sx=1,sy=1,sz=1,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.scal
 // ---- sınıflar, eşyalar, canavarlar
 const CLS=[
  {id:'dalgic',n:'Dalgıç',p:0,e:'atılış gücü',c:34,d:'E: kendini gittiğin ya da baktığın yöne fırlat. Havadayken de çalışır.'},
- {id:'agci',n:'Ağcı',p:300,e:'ağ sıvısı',c:25,d:'E basılı (havadayken): bir yola, platforma ya da pede ağ at ve sallan, bırakınca hızınla fırla. Ağ asılıyken sıvın yavaşça azalır; boşluğa atarsan çok hızlı biter. Havada biraz daha yavaş düşer.'},
+ {id:'agci',n:'Ağcı',p:300,e:'ağ sıvısı',c:25,d:'E basılı (havadayken): bir yola, platforma ya da pede ağ at ve sallan, bırakınca hızınla fırla. Ağ asılıyken sıvın yavaşça azalır; boşluğa atarsan daha hızlı, 8 saniyede biter. Havada biraz daha yavaş düşer.'},
  {id:'planor',n:'Planör',p:400,e:'süzülme',c:5,d:'E basılı (havadayken): kanatlarını aç ve süzülerek uç.'},
  {id:'avci',n:'Hazine Avcısı',p:800,e:'mıknatıs',c:35,d:'E: yakındaki hediyeleri kendine çek. Mavi eşyalar iki kat etkili.'}];
 const UPS=[
@@ -587,7 +587,7 @@ function cadDut(c,t0){const N=[[0,740,.17],[.3,740,.17]];for(let i=0;i<6;i++)N.p
 function cadAlarm(c){c.st='alarm';c.t=2.8;cadDut(c,0);cadDut(c,1.4);banner('DÜT DÜT DÜDİDÜDİDÜDİ!','Saat patlamak üzere!',2600)}
 function cadBoom(c){c.st='chase';c.clk.visible=false;c.ball.visible=true;c.grow=0;c.stun=.9;c.imm=0;c.v.set(0,0,0);
  for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=.6+(i%3)*.6,m=mesh(i%4===3?CONE:BOX,[CM.g,CM.f,CM.d][i%3],.3+Math.random()*.5,.3+Math.random()*.7,.12+Math.random()*.2,c.p.x+Math.cos(a)*r,c.p.y+Math.sin(a)*r,c.p.z);world.add(m);c.sh.push({m,v:new V(Math.cos(a)*(5+Math.random()*9),4+Math.sin(a)*8+Math.random()*5,(Math.random()-.5)*14),r:Math.random()*10,t:2.6})}
- puff(c.p,30,'k',14);puff(c.p,24,'w',12);noise(1.1,.6,1500,120);scream();shakeT=.9;banner('SAAT KIRILDI!',run.cls==='agci'?'Cadence çıktı! Kaç, aletleri topla, ona ağ atıp oyala':'Cadence çıktı! Kaç ve kalan müzik aletlerini topla',3400)}
+ puff(c.p,30,'k',14);puff(c.p,24,'w',12);noise(1.1,.6,1500,120);scream();shakeT=.9;banner('SAAT KIRILDI!',run.cls==='agci'?'Cadence çıktı! Ağın artık sonsuz: ona ağ at, oyala, aletleri topla':'Cadence çıktı! Kaç ve kalan müzik aletlerini topla',3400)}
 function cadDone(c){c.st='done';c.tt=0;c.ev=[];c.web.visible=c.blur.visible=false;c.lid.visible=true;addPts(300);banner('Cadence sakinleşti!','Bütün müzik aletlerini topladın · +300 puan',3400);
  [523,659,784,1047,784,1047].forEach((f,i)=>celAt(c,.1+i*.16,()=>snd(f,.3,'triangle',.06)))}
 function cadClear(){if(!cad)return;world.remove(cad.g,cad.line);for(const i of cad.ins)world.remove(i.o);for(const s of cad.sh)world.remove(s.m);cad=null}
@@ -624,7 +624,7 @@ function cadUpdate(dt,frz){const c=cad;c.tt+=dt;
   if(L<2.3&&inv<=0&&dashT<=0){hurt(false,c.p);c.stun=2.2;c.v.set(0,0,0)}}}
 function update(dt){
  godT-=dt;
- if(admin.inf)run.fluid=run.fluidMax;
+ if(admin.inf||(run.cls==='agci'&&cad&&cad.st==='chase'))run.fluid=run.fluidMax;
  inv-=dt;coy-=dt;jb-=dt;dcd-=dt;diveT-=dt;tmpHT-=dt;for(const k in run.cd)run.cd[k]-=dt;
  if(keys.ArrowLeft)yaw+=dt*2.4;if(keys.ArrowRight)yaw-=dt*2.4;if(keys.ArrowUp)pitch-=dt*1.4;if(keys.ArrowDown)pitch+=dt*1.4;pitch=clamp(pitch,-.9,1.2);
  const fI=(keys.KeyW?1:0)-(keys.KeyS?1:0)-jv.y,sI=(keys.KeyD?1:0)-(keys.KeyA?1:0)+jv.x,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
@@ -663,7 +663,7 @@ function update(dt){
   if(moveAxis('z',vel.z*dt,st))vel.z=0;
   const hy=moveAxis('y',vel.y*dt);
   if(hy){if(vel.y<=0){if(!prevG&&vel.y<-5){const v=Math.min(1,-vel.y/24);noise(.14,.25+v*.4,500,110);snd(120,.13,'sine',.05+v*.08,45)}gnd=hy;vel.y=0}else if(gr||keys.KeyF||tch.rmb||hy.kind==='pad')startCling(hy);else vel.y=0}
-  if(gr){run.fluid-=(gr.sky?50:12)*dt;if(run.fluid<=0){run.fluid=0;gr=null;say('Ağ koptu: ağ sıvın bitti');snd(200,.15,'sawtooth',.04,80)}}
+  if(gr){run.fluid-=(gr.sky?10.25:6)*dt;if(run.fluid<=0){run.fluid=0;gr=null;say('Ağ koptu: ağ sıvın bitti');snd(200,.15,'sawtooth',.04,80)}}
   if(gr&&!cl){const rl=gr.under?7:gnd?10:ropeLen>9?5:0;ropeLen=Math.max(1.4,ropeLen-rl*run.reel*dt);
    if(gr.box&&gr.box.kind==='pad'){ropeLen=Math.max(1.4,ropeLen-24*dt);vel.addScaledVector(tmp.copy(gr.p).sub(pos).normalize(),38*dt)}
    if(run.blue.belt&&(keys.KeyR||tch.r)){ropeLen=Math.max(1.4,ropeLen-22*X2()*dt);vel.addScaledVector(tmp.copy(gr.p).sub(pos).normalize(),40*X2()*dt)}
@@ -923,7 +923,7 @@ function animate(dt){
  topB.hidden=state!=='play'&&state!=='spec';adminB.hidden=state==='spec';if(!party&&lastPl){lastPl='';plistE.innerHTML=''}wfE.hidden=!inGame;if(inGame){const c=CL();wfi.style.width=(clamp(run.fluid/run.fluidMax,0,1)*100).toFixed(1)+'%';wfE.classList.toggle('low',run.fluid<c.c);if(wfl.textContent!==c.e)wfl.textContent=c.e}
  let ht='';if(state==='play'){const c=CL();
   if(cl)ht=edgeDist(cl)<1?'F / sağ tık: üste çık · Boşluk: bırak':'WASD: altta yürü · Boşluk: bırak';
-  else if(gr&&gr.sky)ht='Boşluğa ağ attın: sıvın hızla bitiyor! Bırak: fırla · Boşluk: yukarı fırla';
+  else if(gr&&gr.sky)ht='Boşluktaki ağın '+Math.ceil(run.fluid/10.25)+' saniye daha dayanır · bırak: fırla · Boşluk: yukarı fırla';
   else if(gr)ht='W: sallanmayı hızlandır · bırak: fırla · Boşluk: yukarı fırla'+(run.blue.belt?' · R: kendini çek':'');
   else if(ents.some(e=>e.t==='gong'&&e.warn>0))ht='Gong sinirleniyor: '+Math.ceil(ents.find(e=>e.t==='gong'&&e.warn>0).warn)+' saniye içinde ondan uzaklaş!';
   else if(inOrb)ht='Kürenin içindesin: uçmak istediğin yöne bak ve zıpla (Boşluk)';
@@ -932,7 +932,7 @@ function animate(dt){
   else if(cel&&cel.near)ht='Kristal beyaza dönüyor: '+Math.floor(cel.near.k)+' / 10 saniye (uzaklaşırsan kaldığın yerden devam eder)';
   else if(cel&&cel.st==='crys')ht='Mor kristallerin yanında 10 saniye dur, hepsini beyaza çevir. Lazerlerden kaç!';
   else if(cad&&cad.st==='alarm')ht='Saat patlıyor! Uzaklaş!';
-  else if(cad&&cad.st==='chase'&&!(tmpHT>0))ht='Cadence kovalıyor! Müzik aletlerini topla ('+cad.n+'/6)'+(run.cls==='agci'?' · halkayı ona getir, E / sol tık: ağ atıp oyala':' · Shift ile atılırsan dokunamaz');
+  else if(cad&&cad.st==='chase'&&!(tmpHT>0))ht='Cadence kovalıyor! Müzik aletlerini topla ('+cad.n+'/6)'+(run.cls==='agci'?' · halkayı ona getir, E / sol tık: ağ atıp oyala (ağın şimdi sonsuz)':' · Shift ile atılırsan dokunamaz');
   else if(beacon.st===2)ht='Sarı hediyeleri topla, sonra beacon\'ın ışığına gir';
   else if(nearPick){const u=nearPick.u;ht=nearPick.kind==='y'?'Sarı eşya · '+u.n+': '+u.d+' (almak için üstüne yürü)':'Mavi eşya · '+u.n+' · '+u.c+' sarı hediye'+(run.gold<u.c?' ('+(u.c-run.gold)+' eksik)':' (satın almak için üstüne yürü)')+': '+u.d}
   else if(tmpHT>0)ht=tmpH;
@@ -942,7 +942,7 @@ function animate(dt){
   else if(touchMode&&time-tStart<10)ht='Sol taraf: parmağını kaydırıp yürü · sağ taraf: kaydırıp etrafa bak';
   else if(freeM&&!touchMode)ht='Fare serbest: düğmelere basabilirsin · N: fareyi gizle ve oyuna dön';
   else if(!locked&&!touchMode)ht=(lockFail?'Fareyi ekranın kenarına götür: ekran dönmeye devam eder':'Oyuna tıkla: fare ortada kilitlenir')+' · E: '+{dalgic:'kendini fırlat',agci:'havadayken ağ at',planor:'havadayken süzül',avci:'hediyeleri çek'}[run.cls];
-  else ht={dalgic:'E / sol tık: kendini fırlat',agci:gnd?'Zıpla, havadayken E / sol tık: ağ at':(aim?'E / sol tık (basılı): taşa ağ at':'E / sol tık (basılı): yukarı bakıp boşluğa ağ at (sıvın hızlı biter)'),planor:gnd?'Zıpla, havadayken E basılı: süzül':'E / sol tık basılı: süzül',avci:'E / sol tık: hediyeleri kendine çek'}[run.cls]}
+  else ht={dalgic:'E / sol tık: kendini fırlat',agci:gnd?'Zıpla, havadayken E / sol tık: ağ at':(aim?'E / sol tık (basılı): taşa ağ at':'E / sol tık (basılı): yukarı bakıp boşluğa ağ at (8 saniye dayanır)'),planor:gnd?'Zıpla, havadayken E basılı: süzül':'E / sol tık basılı: süzül',avci:'E / sol tık: hediyeleri kendine çek'}[run.cls]}
  if(state==='spec'){const t=specTarget();ht=t?'İzliyorsun: '+pName(t.P)+' · değiştirmek için ekrana tıkla':'Takım arkadaşın bekleniyor…'}
  if(touchMode&&ht)ht=ht.replace(/E \/ sol tık/g,'Yetenek').replace(/\bE basılı/g,'Yetenek basılı').replace(/F \/ sağ tık/g,'Tutun').replace(/Boşluk/g,'Zıpla').replace(/WASD/g,'Sol taraf').replace(/\bW: /g,'İleri: ').replace(/\bR: /g,'Çek: ');
  if(hintE.textContent!==ht)hintE.textContent=ht;
