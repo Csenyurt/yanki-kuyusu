@@ -1,11 +1,32 @@
 services:
   yanki-kuyusu:
-    build:
-      context: https://github.com/Csenyurt/yanki-kuyusu.git#main
-    pull_policy: build
+    image: node:20-alpine
     container_name: yanki-kuyusu
+    working_dir: /oyun
+    init: true
     restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
       - PORT=8080
+    command:
+      - node
+      - -e
+      - |
+        const fs = require('fs'), zlib = require('zlib');
+        const adres = 'https://codeload.github.com/Csenyurt/yanki-kuyusu/tar.gz/refs/heads/main';
+        (async () => {
+          try {
+            const r = await fetch(adres);
+            if (!r.ok) throw new Error('GitHub ' + r.status);
+            const t = zlib.gunzipSync(Buffer.from(await r.arrayBuffer()));
+            for (let i = 0; i + 512 <= t.length && t[i];) {
+              const ad = t.toString('utf8', i, i + 100).split('\0')[0].split('/').pop();
+              const boy = parseInt(t.toString('utf8', i + 124, i + 135), 8) || 0;
+              if (ad === 'server.js' || ad === 'index.html') fs.writeFileSync('/oyun/' + ad, t.subarray(i + 512, i + 512 + boy));
+              i += 512 + Math.ceil(boy / 512) * 512;
+            }
+            console.log('Son surum indirildi');
+          } catch (e) { console.log('Indirilemedi, eldeki surum aciliyor: ' + e.message); }
+          require('/oyun/server.js');
+        })();
