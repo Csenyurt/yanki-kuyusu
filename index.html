@@ -139,7 +139,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
         <dt><kbd>R</kbd></dt><dd>Çekme kemeri (Ağcı, basılı tut). Diğer mavi eşyalar kendiliğinden çalışır: pedlere bas, kürelere dokun</dd>
         <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Kamerayı çevir</dd>
         <dt><kbd>T</kbd></dt><dd>Tam ekranı aç ya da kapat (lobide ve duraklatınca düğmesi de var)</dd>
-        <dt><kbd>N</kbd></dt><dd>Fareyi göster, tekrar basınca gizle. Fare serbestken sol tıka basılı tutup sürükleyince etrafa bakarsın, Ağcı'nın ağı da farenin gösterdiği yere gider (oyun bu sırada devam eder)</dd>
+        <dt><kbd>N</kbd></dt><dd>Fareyi göster, tekrar basınca gizle. Fare serbestken sol ya da sağ tıka basılı tutup sürükleyince etrafa bakarsın, Ağcı'nın ağı da farenin gösterdiği yere gider (oyun bu sırada devam eder)</dd>
         <dt>Ayarlar</dt><dd>Lobide ya da oyunu duraklatınca: nişan yardımı, ses efektleri ve müzik</dd>
         <dt><kbd>P</kbd> · <kbd>M</kbd> · <kbd>K</kbd></dt><dd>Duraklat · sesi aç/kapat · admin paneli</dd>
       </dl>
@@ -731,7 +731,7 @@ function update(dt){
 }
 // ---- akış
 let bt;function banner(a,b,d=2600){msg.innerHTML='';msg.classList.remove('pur');const x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;msg.append(x,y);msg.classList.add('show');clearTimeout(bt);bt=setTimeout(()=>msg.classList.remove('show'),d)}
-let lockFail=0,mx=null,my=null,freeM=false,freeDrag=false;
+let lockFail=0,mx=null,my=null,freeM=false,freeDrag=false,dragT=-9;
 const AIMV=new THREE.Vector2();
 function mouseToggle(){if(state!=='play'||touchMode)return;if(freeM){mx=my=null;lock();snd(500,.06,'triangle',.04,380)}else{freeM=true;if(lmb){lmb=0;abilityUp()}unlock();snd(380,.06,'triangle',.04,500)}}
 function lock(){freeM=freeDrag=false;if(lockFail>2)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{lockFail++})}catch(e){lockFail++}}
@@ -941,7 +941,7 @@ function animate(dt){
   else if(gnd&&gnd.kind!=='anchor'&&gnd.kind!=='orb'&&edgeDist(gnd)<1.1)ht='F / sağ tık: platformun altına geç';
   else if(run.fluid<c.c)ht=c.e[0].toUpperCase()+c.e.slice(1)+' az: yere, taşa ya da bir platformun altına değ';
   else if(touchMode&&time-tStart<10)ht='Sol taraf: parmağını kaydırıp yürü · sağ taraf: kaydırıp etrafa bak';
-  else if(freeM&&!touchMode)ht='Fare serbest · sol tık basılı sürükle: etrafa bak'+(run.cls==='agci'?' · E: ağ farenin gösterdiği yere gider':'')+' · N: fareyi gizle';
+  else if(freeM&&!touchMode)ht='Fare serbest · sol ya da sağ tık basılı sürükle: etrafa bak'+(run.cls==='agci'?' · E: ağ farenin gösterdiği yere gider':'')+' · N: fareyi gizle';
   else if(!locked&&!touchMode)ht=(lockFail?'Fareyi ekranın kenarına götür: ekran dönmeye devam eder':'Oyuna tıkla: fare ortada kilitlenir')+' · E: '+{dalgic:'kendini fırlat',agci:'havadayken ağ at',planor:'havadayken süzül',avci:'hediyeleri çek'}[run.cls];
   else ht={dalgic:'E / sol tık: kendini fırlat',agci:gnd?'Zıpla, havadayken E / sol tık: ağ at':(aim?'E / sol tık (basılı): taşa ağ at':'E / sol tık (basılı): yukarı bakıp boşluğa ağ at (8 saniye dayanır)'),planor:gnd?'Zıpla, havadayken E basılı: süzül':'E / sol tık basılı: süzül',avci:'E / sol tık: hediyeleri kendine çek'}[run.cls]}
  if(state==='spec'){const t=specTarget();ht=t?'İzliyorsun: '+pName(t.P)+' · değiştirmek için ekrana tıkla':'Takım arkadaşın bekleniyor…'}
@@ -989,20 +989,20 @@ const tEnd=e=>{for(const t of e.changedTouches){const id='t'+t.identifier;if(joy
 addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
 function joyShow(){if(joy){const r=frame.getBoundingClientRect();tjoy.classList.add('on');tjoy.style.left=(joy.x-r.left)+'px';tjoy.style.top=(joy.y-r.top)+'px';tjoy.style.bottom='auto'}else{tjoy.classList.remove('on');tjoy.style.left=tjoy.style.top=tjoy.style.bottom=''}
  tknob.style.transform=`translate(${(jv.x*70).toFixed(0)}%,${(jv.y*70).toFixed(0)}%)`}
-cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('contextmenu',e=>{if(freeDrag||time-dragT<.3)e.preventDefault()});
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&TE)return;if(state==='spec'){specI++;snd(600,.06,'square',.03);return}if(state!=='play')return;
  if(e.pointerType==='touch'){const r=cv.getBoundingClientRect();if(e.clientX-r.left<r.width*.4){joy={id:e.pointerId,x:e.clientX,y:e.clientY};joyShow()}else look={id:e.pointerId,x:e.clientX,y:e.clientY};return}
- if(freeM&&e.button===0){freeDrag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+ if(freeM&&(e.button===0||e.button===2)){freeDrag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
  if(!locked){if(e.button===0&&!freeM)lock();return}
  if(e.button===0){lmb=1;abilityDown()}else if(e.button===2){tch.rmb=1;clingPress()}});
 addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'){if(TE)return;if(joy&&e.pointerId===joy.id){jv.x=clamp((e.clientX-joy.x)/50,-1,1);jv.y=clamp((e.clientY-joy.y)/50,-1,1);joyShow()}
   else if(look&&e.pointerId===look.id){yaw-=(e.clientX-look.x)*.006;pitch=clamp(pitch+(e.clientY-look.y)*.005,-.9,1.2);look.x=e.clientX;look.y=e.clientY}return}
  if(locked){yaw-=e.movementX*.0025;pitch=clamp(pitch+e.movementY*.0022,-.9,1.2)}
- else if(e.pointerType==='mouse'&&e.target===cv){const r=cv.getBoundingClientRect();mx=clamp((e.clientX-r.left)/r.width,0,1);my=clamp((e.clientY-r.top)/r.height,0,1);if(freeDrag&&!(e.buttons&1))freeDrag=false;if(state==='play'&&(!freeM||freeDrag)){yaw-=e.movementX*.005;pitch=clamp(pitch+e.movementY*.004,-.9,1.2)}}});
+ else if(e.pointerType==='mouse'&&e.target===cv){const r=cv.getBoundingClientRect();mx=clamp((e.clientX-r.left)/r.width,0,1);my=clamp((e.clientY-r.top)/r.height,0,1);if(freeDrag&&!(e.buttons&3))freeDrag=false;if(state==='play'&&(!freeM||freeDrag)){yaw-=e.movementX*.005;pitch=clamp(pitch+e.movementY*.004,-.9,1.2)}}});
 cv.addEventListener('pointerleave',()=>{mx=my=null});
 const endP=e=>{if(e.pointerType==='touch'&&TE)return;if(joy&&e.pointerId===joy.id){joy=null;jv.x=jv.y=0;joyShow()}if(look&&e.pointerId===look.id)look=null;
- if(e.pointerType!=='touch'){if(e.button===0)freeDrag=false;if(e.button===0&&lmb){lmb=0;if(state==='play')abilityUp()}if(e.button===2)tch.rmb=0}};
+ if(e.pointerType!=='touch'){if(freeDrag){freeDrag=false;dragT=time}if(e.button===0&&lmb){lmb=0;if(state==='play')abilityUp()}if(e.button===2)tch.rmb=0}};
 addEventListener('pointerup',endP);
 $('#fsB').addEventListener('click',e=>{toggleFs();e.currentTarget.blur()});lobbyB.addEventListener('click',()=>lobby());adminB.addEventListener('click',()=>adminScreen());addEventListener('pointercancel',endP);
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;snd(560,.06,'triangle',.05,840);
