@@ -47,6 +47,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;
 .pcode{font:700 clamp(36px,7vw,64px) "Pixelify Sans",monospace!important;color:var(--gold)!important;letter-spacing:.14em;margin:0 0 6px!important}
 .card input{font:700 20px Rubik,sans-serif;padding:8px 12px;min-height:44px;border-radius:10px;border:2px solid #3a6359;background:#0b1716;color:var(--ink);width:8em;text-transform:uppercase;text-align:center;letter-spacing:.1em}
 .card input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.drd{position:absolute;inset:10px;border-radius:8px;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 42%,#3a0303aa 78%,#0a0000f2 100%)}.frame.fs .drd{inset:0;border-radius:0}
 .mutb{position:absolute;left:50%;top:98px;transform:translateX(-50%);z-index:6;font:500 13px Rubik,sans-serif;background:#3a1710;color:#ffd9cc;border:1px solid var(--coral);padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap}.mutb[hidden]{display:none}
 .kol{position:absolute;left:50%;top:64px;transform:translateX(-50%);font:700 clamp(30px,5vw,56px) "Pixelify Sans",monospace;color:var(--ink);text-shadow:0 3px 0 #000a;pointer-events:none}.kol:empty{display:none}.kol.red{color:var(--coral)}
 .adm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
@@ -116,6 +117,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
     <div class="hud"><span id="hp"></span><span id="gf"></span><span id="fl"></span></div>
     <div class="fluid" id="wf" hidden><div><i id="wfi"></i></div><span id="wfl">güç</span></div>
     <div class="items" id="items"></div>
+    <div class="drd" id="drdE"></div>
     <div class="xh" id="xh"></div>
     <div class="hint" id="hint"></div>
     <div class="msg" id="msg"></div>
@@ -153,7 +155,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
         <li><b>İki canın var.</b> Her canavar 1 can alır, boşluğa düşmek de 1 can. Yankı kalkanı bir darbeyi emer.</li>
         <li><b>Siyah hediyeleri topla.</b> %70'i toplanınca yolun sonundaki Beacon hazır olur.</li>
         <li><b>Beacon'a bas:</b> sarı ışığı yanar ve siyah hediyeler, durdukları yerlerde sarı olarak geri gelir. Süre bitince toplanmayanlar kırılır. İstediğin zaman ışığa girip sonraki kata geç.</li>
-        <li><b>Kat 15 · Cadence:</b> gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dört kollu, kocaman gözlü bir top çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir; kovalama sırasında ağı hiç bitmez.</li>
+        <li><b>Kat 15 · Zembelek:</b> gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dişlilerden ve yaylardan yapılmış, maskeli bir demir yılan çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir; kovalama sırasında ağı hiç bitmez.</li>
         <li><b>Kat 40 · Celestial:</b> çiçeklerden bir dev, türlü türlü lazer yağdırır ve lazerleri tek vuruşta öldürür. 35. katta seni ziyarete gelir. Beacon'ı açmaya çalışınca onu kapatır. Haritadaki 17 mor kristalin her birinin yanında 10 saniye durup hepsini beyaza çevir.</li>
         <li><b>Kontrol noktası:</b> solda bedava bir sarı eşya seçersin, sağdaki mavi eşyaları sarı hediyelerle satın alırsın.</li>
         <li><b>Kolona:</b> geri sayım bitip gözlerini açtığında yeteneğini kullanıyor ol. Kullanmazsan kızarır ve 1 canını alır.</li>
@@ -161,7 +163,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
         <li><b>Puan kazan,</b> marketten yeni sınıflar al. <b>Lobi</b> seni lobiye döndürür, <b>Admin</b> (ya da <kbd>K</kbd>) admin panelini açar.</li>
 </ol>
     </div>
-    <p class="note">Yankı Kuyusu özgün bir oyundur: platform ve roguelite türlerinden esinlenir, başka bir oyunun adını, karakterlerini, eşyalarını, haritalarını ya da görünüşünü kullanmaz.</p>
+    <p class="note">Yankı Kuyusu hayran yapımı bir oyundur: Roblox'taki Nullscape'ten esinlenir, onunla resmî bir bağı yoktur. Zembelek bu oyun için tasarlandı.</p>
   </section>
 </main>
 <script>
@@ -176,11 +178,11 @@ for(const u of ['https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.j
 if(!THREE||!THREE.WebGLRenderer)window.__err('3D motoru yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.');
 else{window.__ok=1;
 const $=s=>document.querySelector(s),V=THREE.Vector3;
-const cv=$('#cv'),ov=$('#ov'),frame=$('#frame'),hpE=$('#hp'),gfE=$('#gf'),flE=$('#fl'),xh=$('#xh'),hintE=$('#hint'),wfE=$('#wf'),wfi=$('#wfi'),wfl=$('#wfl'),itE=$('#items'),msg=$('#msg'),lobbyB=$('#lobbyB'),adminB=$('#adminB'),topB=$('#topB'),kolE=$('#kolE'),plistE=$('#plist'),celE=$('#celE'),mutB=$('#mutB');
+const cv=$('#cv'),ov=$('#ov'),frame=$('#frame'),hpE=$('#hp'),gfE=$('#gf'),flE=$('#fl'),xh=$('#xh'),hintE=$('#hint'),wfE=$('#wf'),wfi=$('#wfi'),wfl=$('#wfl'),itE=$('#items'),msg=$('#msg'),lobbyB=$('#lobbyB'),adminB=$('#adminB'),topB=$('#topB'),kolE=$('#kolE'),plistE=$('#plist'),celE=$('#celE'),mutB=$('#mutB'),drdE=$('#drdE');
 const GRAV=32,JV=12,RUN=8.5,DASHV=24,H={x:.38,y:.9,z:.38},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){ov.innerHTML='<div class="card"><h2>3D desteklenmiyor</h2><p>Tarayıcın WebGL açamadı. Başka bir tarayıcı dene.</p></div>';throw e}
 R.setPixelRatio(Math.min(devicePixelRatio,2));
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1716);scene.fog=new THREE.FogExp2(0x0b1716,.017);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1716);scene.fog=new THREE.FogExp2(0x0b1716,.017);const SKY=new THREE.Color(0x0b1716),DREAD=new THREE.Color(0x1c0405);
 const cam=new THREE.PerspectiveCamera(65,16/9,.1,400);
 scene.add(new THREE.HemisphereLight(0x9fe8d0,0x1a120e,1.3));
 const sun=new THREE.DirectionalLight(0xffe2c8,2.2);sun.position.set(20,40,10);scene.add(sun);
@@ -286,7 +288,7 @@ function musStep(i,t,md){const k=i&7,bar=(i>>3)&7,c=CHR[bar],L=md==='calm'?.36:m
  return L}
 let musI=0,musT=0,musM='';
 function musMode(){if(state!=='play')return 'calm';if(cad&&(cad.st==='alarm'||cad.st==='done'))return '';if((cad&&cad.st==='chase')||(cel&&cel.st==='crys')||ents.some(e=>e.t==='gong'&&e.alive&&e.angry>0))return 'tense';return 'play'}
-// Cadence'ın bitmeyen bağırması: "roooriiiiraaaaa oooooo aaaaaaaa". Ses telleri (testere dişi + hırıltı) ünlülere göre değişen süzgeçlerden geçer
+// Zembelek'in bitmeyen bağırması: "roooriiiiraaaaa oooooo aaaaaaaa". Ses telleri (testere dişi + hırıltı) ünlülere göre değişen süzgeçlerden geçer
 const VOW={r:[420,1150,2300],o:[480,860,2500],i:[310,2250,3050],a:[780,1250,2650]},YELL=[['r',.2,95,105],['o',.85,118,150],['r',.16,130,120],['i',.85,190,240],['r',.16,150,140],['a',1.15,215,150],['o',1.25,120,165],['a',1.7,170,255]];
 let roar=null;
 function roarMake(){const out=ac.createGain(),pre=ac.createGain(),am=ac.createGain(),sh=ac.createWaveShaper(),cv2=new Float32Array(257);for(let i=0;i<257;i++)cv2[i]=Math.tanh((i/128-1)*2.6);sh.curve=cv2;out.gain.value=0;am.gain.value=.72;
@@ -566,7 +568,7 @@ function celUpdate(dt){const c=cel;c.tt+=dt;
     if(k.k>=10){k.done=1;c.near=null;c.white++;puff(tmp.copy(k.p).setY(k.p.y+1.7),26,'w',7);snd(880,.25,'triangle',.06,1760);addPts(20);
      const L={6:"Stop that! Those crystals are mine!",12:"Please... don't take the light away from me.",16:"Only one left... please, don't."}[c.white];if(L)celSay(L,4);
      if(c.white>=c.cry.length){celEnd(c);return}}}}}}
-// ---- Cadence (kat 15)
+// ---- Zembelek (kat 15)
 let cad=null;const WEBT=new THREE.TorusGeometry(1,.035,6,32),EYES=new THREE.SphereGeometry(1,32,20),CM={g:S(0x9a9a9c,{roughness:.5,emissive:0x3a3a3c}),d:S(0x1c1c1e,{roughness:.45,emissive:0x0c0c0d}),f:S(0xb9b9bb,{roughness:.6,emissive:0x555557}),k:S(0x08090a,{roughness:.5}),b:S(0x4a4a4d,{roughness:.55,emissive:0x1c1c1e}),w:S(0xf4f4f0,{roughness:.25,emissive:0x555550,emissiveIntensity:.5}),
  i:S(0xff7a59,{emissive:0xd8401a,emissiveIntensity:1,roughness:.3}),wood:S(0xb0662f,{roughness:.6}),red:S(0xd8453a,{roughness:.5}),blur:B(0x08090a,{transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide}),ray:B(0xdfeaf2,{transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false})};
 const INS=['Davul','Gitar','Trompet','Piyano','Üçgen zil','Marakas'],INN=[262,330,392,523,659,784];
@@ -579,39 +581,60 @@ function makeIns(k){const g=new THREE.Group(),q=Math.PI/2;
  else if(k===4)for(let i=0;i<3;i++){const a=i*Math.PI*2/3;g.add(turn(mesh(CYL,CM.f,.06,1.05,.06,Math.cos(a-q)*.31,Math.sin(a-q)*.31,0),0,0,a+q))}
  else for(const x of[-1,1])g.add(mesh(SPH,x<0?CM.red:M.gold,.28,.34,.28,x*.35,.4,0),turn(mesh(CYL,CM.wood,.06,.8,.06,x*.2,-.2,0),0,0,-x*.3));
  return g}
-function cadArm(sx,sy){const a=new THREE.Group(),e=new THREE.Group();a.position.set(sx*1.5,sy*.8,0);a.scale.x=sx;e.position.x=1.5;a.add(turn(mesh(CYL,CM.b,.2,1.5,.2,.75,0,0),0,0,Math.PI/2),mesh(SPH,CM.g,.3,.3,.3,1.5,0,0),e);
- e.add(turn(mesh(CYL,CM.b,.16,1.5,.16,.75,0,0),0,0,Math.PI/2),mesh(SPH,CM.d,.36,.36,.36,1.6,0,0));for(const k of[-1,0,1])e.add(turn(mesh(CONE,CM.g,.12,.6,.12,2,k*.26,0),0,0,-Math.PI/2+k*.35));return{a,e,sx,sy}}
+// Zembelek: dişlilerden ve yaylardan bir yılan; yüzü ortadan ikiye açılan çatlak bir porselen maske
+const ZM={fe:S(0x2b2a2c,{roughness:.45,metalness:.5,emissive:0x0d0a0a}),ru:S(0x5a3226,{roughness:.6,metalness:.35,emissive:0x160806}),hot:B(0xff2a12),hot2:B(0xffa04a),soot:S(0x060506,{roughness:1}),spr:S(0x8a8480,{roughness:.35,metalness:.6,emissive:0x1a1513}),glow:new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'rgba(255,70,25,.75)');g.addColorStop(.4,'rgba(255,30,10,.28)');g.addColorStop(1,'rgba(255,10,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})(),blending:THREE.AdditiveBlending,depthWrite:false,fog:false})};
+ZM.por=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),r=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(77);x.fillStyle='#d9d2c4';x.fillRect(0,0,256,256);
+ for(let i=0;i<90;i++){x.fillStyle=`rgba(${60+r()*50|0},${45+r()*30|0},${35+r()*20|0},${r()*.12})`;x.beginPath();x.arc(r()*256,r()*256,6+r()*30,0,7);x.fill()}
+ x.strokeStyle='#080504';x.lineCap='round';const crack=(px,py,a,l,w)=>{if(w<.5)return;x.lineWidth=w;x.beginPath();x.moveTo(px,py);for(let k=0;k<l;k++){a+=(r()-.5)*1.1;px+=Math.cos(a)*9;py+=Math.sin(a)*9;x.lineTo(px,py);if(r()<.28)crack(px,py,a+(r()<.5?1:-1)*(.6+r()*.5),l*.5|0,w*.6);if(r()<.28)x.moveTo(px,py)}x.stroke()};
+ for(let i=0;i<13;i++)crack(r()*256,r()*256,r()*6.3,11,4.6);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:t,roughness:.32,side:THREE.DoubleSide,emissive:0x3a2c24})})();
+const GEAR=(()=>{const h=new THREE.Shape(),n=11;for(let i=0;i<n;i++)for(const [o,r] of [[0,.78],[.22,1],[.5,1],[.72,.78]]){const a=(i+o)/n*Math.PI*2;h[i||o?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}h.closePath();const k=new THREE.Path();k.absarc(0,0,.42,0,Math.PI*2,true);h.holes.push(k);const g=new THREE.ExtrudeGeometry(h,{depth:.22,bevelEnabled:false,curveSegments:10});g.translate(0,0,-.11);return g})();
+const SPRG=(()=>{class C extends THREE.Curve{getPoint(t,o=new V()){const a=t*Math.PI*2*4;return o.set(Math.cos(a)*.3,Math.sin(a)*.3,t-.5)}}return new THREE.TubeGeometry(new C(),44,.05,5)})();
+const HL=new THREE.SphereGeometry(1,18,22,0,Math.PI/2),HR=new THREE.SphereGeometry(1,18,22,Math.PI/2,Math.PI/2);
+function zemHead(ball){const doors=[];
+ for(const s of [-1,1]){const d=new THREE.Group(),h=new THREE.Group();d.position.x=s*1.25;h.position.x=-s*1.25;d.add(h);h.add(mesh(s<0?HL:HR,ZM.por,1.25,1.85,.95));
+  h.add(turn(mesh(SPH,ZM.soot,.36,.17,.14,s*.52,.42,.76),0,s*.35,s*.5),turn(mesh(SPH,ZM.hot,.25,.065,.1,s*.53,.42,.84),0,s*.35,s*.5),mesh(SPH,ZM.hot2,.06,.06,.06,s*.46,.4,.93));
+  for(const [x,y,l] of [[.42,-.1,.8],[.6,-.02,.5],[.7,.1,.28]])h.add(turn(mesh(BOX,ZM.soot,.05,l,.07,s*x,y-l/2+.28,.955*Math.sqrt(Math.max(.05,1-(x/1.25)**2-((y-l/2+.28)/1.85)**2))),.12,s*.45,0));
+  doors.push(d);ball.add(d)}
+ const core=mesh(SPH,ZM.hot,.62,1.05,.35,0,0,.0),g1=mesh(GEAR,ZM.fe,.72,.72,.9,0,.45,.35),g2=mesh(GEAR,ZM.ru,.58,.58,.9,.12,-.62,.4),halo=new THREE.Group(),glow=new THREE.Sprite(ZM.glow);glow.scale.set(8,9,1);glow.position.z=-.9;
+ ball.add(mesh(SPH,ZM.soot,1.12,1.7,.4,0,0,-.38),core,g1,g2,glow,halo);halo.position.z=-.45;
+ for(let i=0;i<13;i++){const a=(i/13-.5)*4.6,l=[2.5,1.5,3.2,1.8][i%4],m=mesh(CONE,i%3?ZM.fe:ZM.ru,.13,l,.05,Math.sin(a)*(1.1+l/2),Math.cos(a)*(1.5+l/2),0);m.rotation.z=-a;halo.add(m)}
+ return{doors,core,g1,g2,halo}}
+function zemBody(){const B_=[],grp=new THREE.Group();for(let i=0;i<17;i++){const k=1-i/19,o=new THREE.Group(),r=(i%2?.82:1.05)*k+.12,ge=mesh(GEAR,i%3===1?ZM.ru:ZM.fe,r,r,1.3);o.add(ge,mesh(SPH,ZM.hot,.3*k+.05,.3*k+.05,.3*k+.05),mesh(SPRG,ZM.spr,k+.15,k+.15,1.15,0,0,.55));
+  for(const s of[-1,1]){const l=1.5*k+.3,f=mesh(CONE,ZM.fe,.1,l,.05,s*(r+l*.36),.1,-l*.3);f.rotation.set(-.75,0,-s*1.15);o.add(f)}
+  if(i%2===0)o.add(turn(mesh(CONE,ZM.ru,.1,.9*k+.2,.05,0,r+.3*k,-.2),-.7,0,0));
+  if(i===16)o.add(turn(mesh(CONE,ZM.spr,.3,2.2,.06,0,0,-1.1),-Math.PI/2,0,0));
+  grp.add(o);B_.push({o,ge,b:new V(),d:new V()})}grp.visible=false;world.add(grp);return{grp,seg:B_}}
+function zemMove(c,dt,amp){const q=Math.sin(c.g.rotation.y),w=Math.cos(c.g.rotation.y);let pb=c.p,pd=c.zh.copy(c.p);pd.x-=q*.6;pd.z-=w*.6;
+ c.body.seg.forEach((s,i)=>{const sp=(1.12-i*.028)*Math.max(.05,c.grow);tmp.copy(s.b).sub(pb);let l=tmp.length();if(l<1e-3){tmp.set(-q,0,-w);l=1}s.b.copy(pb).addScaledVector(tmp,sp/l);if(i<6){const m=Math.min(1,dt*9*(1-i/6));s.b.x+=(pb.x-q*sp-s.b.x)*m;s.b.y+=(pb.y-s.b.y)*m*.6;s.b.z+=(pb.z-w*sp-s.b.z)*m}
+  const a=amp*Math.min(1,(i+1)/5),f=time*7-i*.62;s.d.copy(s.b);s.d.x+=w*Math.sin(f)*a;s.d.z-=q*Math.sin(f)*a;s.d.y+=Math.cos(f*.8)*a*.6;s.o.position.copy(s.d);s.o.lookAt(pd);s.o.rotateZ(Math.sin(f*.5)*.4);s.ge.rotation.z+=dt*(i%2?-5:5)*(amp>.3?2:1);s.o.scale.setScalar(Math.max(.03,c.grow));pb=s.b;pd=s.d})}
 function makeCad(){const g=new THREE.Group(),clk=new THREE.Group(),ball=new THREE.Group(),q=Math.PI/2;g.add(clk,ball);
  clk.add(turn(mesh(CYL,CM.g,2.1,.7,2.1),q),turn(mesh(CYL,CM.f,1.85,.06,1.85,0,0,.37),q),mesh(TOR,CM.d,2.05,2.05,.9),turn(mesh(CYL,CM.k,.16,.2,.16,0,0,.5),q));
  for(let i=0;i<12;i++){const a=i/12*Math.PI*2,l=i%3?.22:.42;clk.add(turn(mesh(BOX,CM.k,i%3?.07:.13,l,.05,Math.sin(a)*(1.65-l/2),Math.cos(a)*(1.65-l/2),.42),0,0,-a))}
  for(const x of[-1,1])clk.add(mesh(SPH,CM.d,.7,.55,.5,x*1.25,2.25,0),turn(mesh(CYL,CM.g,.12,.9,.12,x*1.2,-2.2,0),0,0,x*.5));clk.add(mesh(BOX,CM.g,.16,.6,.16,0,2.6,0));
  const hand=(w,l,z,m)=>{const h=new THREE.Group();h.add(mesh(BOX,m,w,l,.05,0,l/2-.15,z));clk.add(h);return h};
  const hands=[hand(.17,1,.45,CM.k),hand(.11,1.5,.49,CM.k),hand(.05,1.6,.53,CM.b)],blur=mesh(DISC,CM.blur,1.6,1.6,1.6,0,0,.56);blur.visible=false;clk.add(blur);
- const eye=new THREE.Group(),iris=new THREE.Group(),lid=mesh(EYES,CM.b,1.34,1.34,.8,0,0,1.02);lid.visible=false;
- iris.add(mesh(EYES,CM.i,.66,.66,.2),mesh(SPH,CM.k,.34,.34,.2,0,0,.1),mesh(SPH,CM.w,.1,.1,.08,.2,.22,.24));iris.position.z=.68;eye.add(mesh(EYES,CM.w,1.28,1.28,.7),iris);eye.position.z=1.1;
- ball.add(mesh(EYES,CM.d,1.8,1.8,1.8),turn(mesh(TOR,CM.g,1.3,1.3,.4,0,0,.95)),eye,lid,turn(mesh(BOX,CM.f,.13,1.3,.06,-.45,2.1,0),0,0,.5),turn(mesh(BOX,CM.f,.1,1,.06,.5,2,0),0,0,-.6));
- const arms=[[1,1],[1,-1],[-1,1],[-1,-1]].map(v=>cadArm(...v));for(const a of arms)ball.add(a.a);
- const web=new THREE.Group();for(let i=0;i<9;i++)web.add(turn(mesh(WEBT,M.rope,1.95,1.95,1.95),i*.7,i*1.1,0));web.visible=false;ball.add(web);ball.visible=false;
+ const zem=zemHead(ball),body=zemBody();
+ const web=new THREE.Group();for(let i=0;i<9;i++)web.add(turn(mesh(WEBT,M.rope,2.15,2.15,2.15),i*.7,i*1.1,0));web.visible=false;ball.add(web);ball.visible=false;
  const line=new THREE.Mesh(rope.geometry,M.rope);line.visible=false;world.add(line);
  g.position.set(pos.x,pos.y+6,pos.z+16);world.add(g);
- cad={g,clk,ball,hands,blur,iris,lid,arms,web,line,p:g.position,v:new V(),st:'clock',t:30,tt:0,tk:0,ev:[],ins:[],n:0,sh:[],stun:0,imm:0,lineT:0,grow:0};
+ cad={g,clk,ball,hands,blur,zem,body,zh:new V(),open:.1,web,line,p:g.position,v:new V(),st:'clock',t:30,tt:0,tk:0,ev:[],ins:[],n:0,sh:[],stun:0,imm:0,lineT:0,grow:0};
  // müzik aletleri: yol boyunca eşit aralıklarla
  const rnd=party&&party.seed?mul(party.seed+run.floor*31):Math.random,pf=boxes.filter(b=>b.kind==='plat').sort((a,b)=>a.z0-b.z0);
  for(let i=0;i<6;i++){const b=pf[Math.min(pf.length-1,(i+.25+rnd()*.5)*pf.length/6|0)],x=(b.x0+b.x1)/2+(rnd()<.5?-1:1)*Math.min(1.3,(b.x1-b.x0)/2-.9),z=(b.z0+b.z1)/2+(rnd()<.5?-1:1)*Math.min(1.3,(b.z1-b.z0)/2-.9),o=new THREE.Group(),m=makeIns(i);
   m.position.y=1.25;m.scale.setScalar(1.15);o.add(m,mesh(CYL,CM.ray,.5,26,.5,0,13,0));o.position.set(x,b.y1,z);world.add(o);cad.ins.push({o,m,k:i,p:new V(x,b.y1+1.1,z),got:0})}}
-function cadStart(){makeCad();run.mon='cad';state='play';ov.hidden=true;lock();banner('CADENCE','Kat '+run.floor+' · 6 müzik aletini topla, yoksa saat uyanır!',4200);snd(660,.1,'square',.04);setTimeout(()=>snd(520,.1,'square',.04),400)}
+function cadStart(){makeCad();run.mon='cad';state='play';ov.hidden=true;lock();banner('ZEMBELEK','Kat '+run.floor+' · 6 müzik aletini topla, yoksa saat uyanır!',4200);snd(660,.1,'square',.04);setTimeout(()=>snd(520,.1,'square',.04),400)}
 function cadDut(c,t0){const N=[[0,740,.17],[.3,740,.17]];for(let i=0;i<6;i++)N.push([.62+i*.11,i%2?1175:880,.09]);for(const [t,f,d] of N)celAt(c,t0+t,()=>snd(f,d,'square',.07))}
 function cadAlarm(c){c.st='alarm';c.t=2.8;cadDut(c,0);cadDut(c,1.4);banner('DÜT DÜT DÜDİDÜDİDÜDİ!','Saat patlamak üzere!',2600)}
-function cadBoom(c){c.st='chase';c.clk.visible=false;c.ball.visible=true;c.grow=0;c.stun=.9;c.imm=0;c.v.set(0,0,0);
+function cadBoom(c){c.st='chase';c.clk.visible=false;c.ball.visible=c.body.grp.visible=true;c.grow=0;c.body.seg.forEach((s,i)=>s.b.set(c.p.x+Math.cos(i*.8)*.5,c.p.y+Math.sin(i*.8)*.5,c.p.z+i*.06));c.stun=.9;c.imm=0;c.v.set(0,0,0);
  for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=.6+(i%3)*.6,m=mesh(i%4===3?CONE:BOX,[CM.g,CM.f,CM.d][i%3],.3+Math.random()*.5,.3+Math.random()*.7,.12+Math.random()*.2,c.p.x+Math.cos(a)*r,c.p.y+Math.sin(a)*r,c.p.z);world.add(m);c.sh.push({m,v:new V(Math.cos(a)*(5+Math.random()*9),4+Math.sin(a)*8+Math.random()*5,(Math.random()-.5)*14),r:Math.random()*10,t:2.6})}
- puff(c.p,30,'k',14);puff(c.p,24,'w',12);noise(1.1,.6,1500,120);scream();shakeT=.9;banner('SAAT KIRILDI!',run.cls==='agci'?'Cadence çıktı! Ağın artık sonsuz: ona ağ at, oyala, aletleri topla':'Cadence çıktı! Kaç ve kalan müzik aletlerini topla',3400)}
-function cadDone(c){c.st='done';c.tt=0;c.ev=[];c.web.visible=c.blur.visible=false;c.lid.visible=true;addPts(300);banner('Cadence sakinleşti!','Bütün müzik aletlerini topladın · +300 puan',3400);
+ puff(c.p,30,'k',14);puff(c.p,24,'w',12);noise(1.1,.6,1500,120);scream();shakeT=.9;banner('SAAT KIRILDI!',run.cls==='agci'?'Zembelek çıktı! Ağın artık sonsuz: ona ağ at, oyala, aletleri topla':'Zembelek çıktı! Kaç ve kalan müzik aletlerini topla',3400)}
+function cadDone(c){c.st='done';c.tt=0;c.ev=[];c.web.visible=c.blur.visible=false;addPts(300);banner('Zembelek sakinleşti!','Bütün müzik aletlerini topladın · +300 puan',3400);
  [523,659,784,1047,784,1047].forEach((f,i)=>celAt(c,.1+i*.16,()=>snd(f,.3,'triangle',.06)))}
-function cadClear(){if(!cad)return;world.remove(cad.g,cad.line);for(const i of cad.ins)world.remove(i.o);for(const s of cad.sh)world.remove(s.m);cad=null}
-// Ağcı: halka Cadence'ın üstündeyse ağ onu sarar
+function cadClear(){if(!cad)return;world.remove(cad.g,cad.line,cad.body.grp);for(const i of cad.ins)world.remove(i.o);for(const s of cad.sh)world.remove(s.m);cad=null}
+// Ağcı: halka Zembelek'in üstündeyse ağ onu sarar
 function cadAim(h){const c=cad;if(c.st!=='chase'||c.stun>0||c.imm>0||c.p.distanceTo(pos)>run.range*1.4)return;tmp.copy(c.p).sub(ray.ray.origin);const al=tmp.dot(ray.ray.direction);if(al<0)return;
  const off=Math.sqrt(Math.max(0,tmp.lengthSq()-al*al));if(off<(SAVE.assist?5:3.4)&&!(h&&h.distance<al-2.2))aim={point:c.p.clone(),box:{kind:'cad'},under:false,cad:1}}
-function cadWeb(){const c=cad;if(!c||c.st!=='chase'||c.stun>0||c.imm>0)return;if(run.fluid<25)return lowPower();run.fluid-=25;lastAb=time;c.stun=3;c.imm=.5;c.lineT=.35;c.v.set(0,0,0);c.web.visible=true;puff(c.p,16,'w',7);snd(1300,.09,'sawtooth',.04,320);snd(240,.4,'triangle',.06,90);say('Cadence ağa takıldı! 3 saniyen var')}
+function cadWeb(){const c=cad;if(!c||c.st!=='chase'||c.stun>0||c.imm>0)return;if(run.fluid<25)return lowPower();run.fluid-=25;lastAb=time;c.stun=3;c.imm=.5;c.lineT=.35;c.v.set(0,0,0);c.web.visible=true;puff(c.p,16,'w',7);snd(1300,.09,'sawtooth',.04,320);snd(240,.4,'triangle',.06,90);say('Zembelek ağa takıldı! 3 saniyen var')}
 function cadUpdate(dt,frz){const c=cad;c.tt+=dt;
  for(const i of c.ins){if(i.got)continue;i.m.rotation.y+=dt*1.6;i.m.position.y=1.25+Math.sin(time*2.5+i.k)*.12;
   if(c.st!=='done'&&i.p.distanceTo(pos)<1.6){i.got=1;i.o.visible=false;c.n++;addPts(20);puff(i.p,18,'y',6);snd(INN[i.k],.35,'triangle',.07);snd(INN[i.k]*1.5,.35,'sine',.04);
@@ -621,7 +644,7 @@ function cadUpdate(dt,frz){const c=cad;c.tt+=dt;
  if(c.sh.length&&c.sh[0].t<=0)c.sh=[];
  if(c.lineT>0){c.lineT-=dt;tmp.copy(c.p).sub(pos);const L=tmp.length();c.line.visible=c.lineT>0&&L>.1;c.line.position.copy(pos).addScaledVector(tmp,.5);c.line.scale.set(1.6,L,1.6);c.line.quaternion.setFromUnitVectors(UP,tmp.normalize())}
  const face=Math.atan2(pos.x-c.p.x,pos.z-c.p.z);
- if(c.st==='done'){c.p.y+=dt*(1+c.tt*3);c.g.rotation.y+=dt*3;c.g.scale.setScalar(Math.max(.01,1-c.tt/2.6));if(Math.random()<dt*14)puff(c.p,1,'y',4);if(c.tt>2.5)cadClear();return}
+ if(c.st==='done'){c.p.y+=dt*(1+c.tt*3);c.g.rotation.y+=dt*3;c.g.scale.setScalar(Math.max(.01,1-c.tt/2.6));if(c.body.grp.visible){c.grow=Math.max(.02,1-c.tt/2.6);zemMove(c,dt,.15)}if(Math.random()<dt*14)puff(c.p,1,'y',4);if(c.tt>2.5)cadClear();return}
  c.g.rotation.y=face;
  if(c.st==='clock'||c.st==='alarm'){tmp.set(pos.x-Math.sin(yaw)*13+Math.cos(yaw)*5,pos.y+5.5+Math.sin(c.tt)*.5,pos.z-Math.cos(yaw)*13-Math.sin(yaw)*5);c.p.lerp(tmp,Math.min(1,dt*1.2));if(frz)return;c.t-=dt;
   const h=c.hands;
@@ -633,8 +656,10 @@ function cadUpdate(dt,frz){const c=cad;c.tt+=dt;
  c.grow=Math.min(1,c.grow+dt*2);c.ball.scale.setScalar(Math.max(.05,c.grow+Math.sin(c.grow*Math.PI)*.35));
  const held=c.stun>0;if(!frz){if(held){c.stun-=dt;if(c.stun<=0&&c.web.visible){c.web.visible=false;puff(c.p,14,'w',8);snd(180,.3,'sawtooth',.06,600)}}else c.imm-=dt}
  c.ball.position.x=c.web.visible?Math.sin(time*40)*.08:0;
- for(const [i,a] of c.arms.entries()){const w=held?0.15:1;a.a.rotation.z=a.sx*(a.sy*.45+Math.sin(time*9+i*1.7)*.25*w);a.a.rotation.y=-.35*a.sx;a.e.rotation.y=-1.05+Math.sin(time*11+i*2.1)*.4*w}
- c.lid.visible=(time%3.1)<.1;c.iris.position.x=Math.sin(time*2.3)*.12;c.iris.position.y=Math.sin(time*1.7)*.1;c.iris.scale.setScalar(held?.7:1);
+ {const z=c.zem,D=c.p.distanceTo(pos),want=held?.12:D<16?1:.18;c.open+=(want-c.open)*Math.min(1,dt*(want>c.open?7:3));const jit=held?Math.sin(time*37)*.03:Math.sin(time*23)*.05*c.open;z.doors[0].rotation.y=-(c.open*1.05+jit);z.doors[1].rotation.y=c.open*1.05+jit;
+  z.g1.rotation.z+=dt*(held?2:13);z.g2.rotation.z-=dt*(held?2:16);z.halo.rotation.z=Math.round(Math.sin(time*1.9)*5)*.07;const u=1+Math.sin(time*9)*.12;z.core.scale.set(.62*u,1.05*u,.35);
+  c.ball.rotation.x=-Math.atan2(pos.y-c.p.y,Math.max(.5,Math.hypot(pos.x-c.p.x,pos.z-c.p.z)))*.8;c.ball.rotation.z=Math.sin(time*3.1)*.22;
+  zemMove(c,dt,held?.5:.32);if(Math.random()<dt*22)puff(c.body.seg[Math.random()*17|0].d,1,Math.random()<.35?'c':'k',2)}
  if(frz)return;
  const L=tmp.copy(pos).sub(c.p).length();c.tk-=dt;if(c.tk<=0){c.tk=clamp(L*.03,.18,.8);snd(c.tik?196:147,.1,'square',.05);c.tik=!c.tik}
  if(!held){const sp=Math.max(19,RUN*run.spd*2)*(L>40?1.7:1);tmp.multiplyScalar(sp/Math.max(L,.1)).sub(c.v);c.v.addScaledVector(tmp,Math.min(1,dt*3.2));c.p.addScaledVector(c.v,dt);
@@ -773,7 +798,7 @@ function adminScreen(){if(state!=='admin'){prevSt=state;if(state==='play')unlock
  const T=(k,n)=>`<button data-adm="${k}" aria-pressed="${!!admin[k]}">${n}</button>`,A=(k,n,need)=>`<button data-adm="${k}"${need&&!inRun?' disabled':''}>${n}</button>`;
  show(`<div class="card"><h2>Admin paneli</h2><p>${admNote||(inRun?'Oyun duraklatıldı. Kapatınca devam eder.':'Oyun içi seçenekler, oyun sırasında açınca çalışır.')}</p>
  <h4>Oyuncu</h4><div class="adm">${T('god','Ölümsüzlük')}${T('fly','Uçma modu')}${T('inf','Sonsuz yetenek')}${T('freeze','Canavarları dondur')}<button data-adm="spd">Hız: ${admin.spd}x</button><button data-adm="jump">Zıplama: ${admin.jump}x</button></div>
- <h4>Bu oyun</h4><div class="adm">${A('heal','Canları doldur',1)}${A('life','+1 en fazla can',1)}${A('shield','+1 kalkan',1)}${A('gold','+20 sarı hediye',1)}${A('blue','Tüm mavi eşyalar',1)}${A('beacon','Beacon\'ı hazırla',1)}${A('clear','Canavarları kaldır',1)}${A('next','Sonraki kat',1)}${A('skip5','5 kat atla',1)}${A('cad','Cadence (kat 15)',1)}${A('cel','Celestial (kat 40)',1)}${A('visit','Celestial ziyareti (kat 35)',1)}${A('cryst','Tüm kristalleri beyaz yap',1)}</div>
+ <h4>Bu oyun</h4><div class="adm">${A('heal','Canları doldur',1)}${A('life','+1 en fazla can',1)}${A('shield','+1 kalkan',1)}${A('gold','+20 sarı hediye',1)}${A('blue','Tüm mavi eşyalar',1)}${A('beacon','Beacon\'ı hazırla',1)}${A('clear','Canavarları kaldır',1)}${A('next','Sonraki kat',1)}${A('skip5','5 kat atla',1)}${A('cad','Zembelek (kat 15)',1)}${A('cel','Celestial (kat 40)',1)}${A('visit','Celestial ziyareti (kat 35)',1)}${A('cryst','Tüm kristalleri beyaz yap',1)}</div>
  <h4>Hesap</h4><div class="adm">${A('pts','+1000 puan')}${A('unlock','Bütün sınıfları aç')}${A('reset',resetArm?'Emin misin? Tekrar bas':'Kayıtları sıfırla')}</div>
  <div class="row"><button data-act="admclose">Kapat</button></div></div>`);admNote=''}
 function admClose(){resetArm=0;if(prevSt==='play'||prevSt==='pause')resume();else titleScreen()}
@@ -904,6 +929,7 @@ function animate(dt){
  if(gr){gr.t+=dt;const k=Math.min(1,gr.t/.09);shooter.lookAt(gr.p);shooter.getWorldPosition(tmp);tmp2.copy(gr.p).sub(tmp).multiplyScalar(k);const L=Math.max(.01,tmp2.length());rope.visible=true;rope.position.copy(tmp).addScaledVector(tmp2,.5);rope.scale.set(1+(1-k)*.6,L,1+(1-k)*.6);rope.quaternion.setFromUnitVectors(UP,tmp2.normalize());
   splat.visible=k>=1;if(k>=1){splat.position.copy(gr.p);splat.scale.setScalar(.22+.08*Math.max(0,1-(gr.t-.09)*6))}}
  else{rope.visible=false;splat.visible=false;shooter.rotation.set(0,0,0)}
+ {const on=run&&cad&&cad.st==='chase'&&state!=='title'&&state!=='party',k=Math.min(1,dt*1.8),near=on&&state==='play'?clamp(1-(cad.p.distanceTo(pos)-4)/26,0,1):0;scene.background.lerp(on?DREAD:SKY,k);scene.fog.color.copy(scene.background);scene.fog.density+=((on?.021:.017)-scene.fog.density)*k;drdE.style.opacity=near?(near*(.55+.2*Math.sin(time*5))).toFixed(2):0;if(on&&near>.6&&shakeT<.12)shakeT=.12}
  aim=null;const web=state==='play'&&run.cls==='agci';
  if(web&&!gr){cam.updateMatrixWorld();if(freeM&&mx!==null)AIMV.set(mx*2-1,1-my*2);else AIMV.copy(CEN);ray.setFromCamera(AIMV,cam);ray.near=Math.max(0,tmp.copy(pos).sub(cam.position).dot(ray.ray.direction));const h=ray.intersectObjects(targets,false)[0];let rh=null;
   if(h&&h.point.distanceTo(pos)<=run.range){const bx=h.object.userData.box||h.object.userData.boxes[h.instanceId];rh={point:h.point,box:bx,under:bx.kind!=='bar'&&!!h.face&&h.face.normal.y<-.5}}
@@ -950,11 +976,11 @@ function animate(dt){
   else if(cel&&cel.near)ht='Kristal beyaza dönüyor: '+Math.floor(cel.near.k)+' / 10 saniye (uzaklaşırsan kaldığın yerden devam eder)';
   else if(cel&&cel.st==='crys')ht='Mor kristallerin yanında 10 saniye dur, hepsini beyaza çevir. Lazerlerden kaç!';
   else if(cad&&cad.st==='alarm')ht='Saat patlıyor! Uzaklaş!';
-  else if(cad&&cad.st==='chase'&&!(tmpHT>0))ht='Cadence kovalıyor! Müzik aletlerini topla ('+cad.n+'/6)'+(run.cls==='agci'?' · halkayı ona getir, E / sol tık: ağ atıp oyala (ağın şimdi sonsuz)':' · Shift ile atılırsan dokunamaz');
+  else if(cad&&cad.st==='chase'&&!(tmpHT>0))ht='Zembelek kovalıyor! Müzik aletlerini topla ('+cad.n+'/6)'+(run.cls==='agci'?' · halkayı ona getir, E / sol tık: ağ atıp oyala (ağın şimdi sonsuz)':' · Shift ile atılırsan dokunamaz');
   else if(beacon.st===2)ht='Sarı hediyeleri topla, sonra beacon\'ın ışığına gir';
   else if(nearPick){const u=nearPick.u;ht=nearPick.kind==='y'?'Sarı eşya · '+u.n+': '+u.d+' (almak için üstüne yürü)':'Mavi eşya · '+u.n+' · '+u.c+' sarı hediye'+(run.gold<u.c?' ('+(u.c-run.gold)+' eksik)':' (satın almak için üstüne yürü)')+': '+u.d}
   else if(tmpHT>0)ht=tmpH;
-  else if(cad&&cad.st==='clock')ht='Işık sütunlarındaki müzik aletlerini topla. '+Math.ceil(cad.t)+' saniye içinde bir alet almazsan Cadence uyanır!';
+  else if(cad&&cad.st==='clock')ht='Işık sütunlarındaki müzik aletlerini topla. '+Math.ceil(cad.t)+' saniye içinde bir alet almazsan Zembelek uyanır!';
   else if(gnd&&gnd.kind!=='anchor'&&gnd.kind!=='orb'&&edgeDist(gnd)<1.1)ht='F / sağ tık: platformun altına geç';
   else if(run.fluid<c.c)ht=c.e[0].toUpperCase()+c.e.slice(1)+' az: yere, taşa ya da bir platformun altına değ';
   else if(touchMode&&time-tStart<10)ht='Sol taraf: parmağını kaydırıp yürü · sağ taraf: kaydırıp etrafa bak';
