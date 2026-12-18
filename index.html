@@ -144,7 +144,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
         <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Kamerayı çevir</dd>
         <dt><kbd>T</kbd></dt><dd>Tam ekranı aç ya da kapat (lobide ve duraklatınca düğmesi de var)</dd>
         <dt><kbd>N</kbd></dt><dd>Fareyi göster, tekrar basınca gizle. Fare serbestken sol ya da sağ tıka basılı tutup sürükleyince etrafa bakarsın, Ağcı'nın ağı da farenin gösterdiği yere gider (oyun bu sırada devam eder)</dd>
-        <dt>Ayarlar</dt><dd>Lobide ya da oyunu duraklatınca: nişan yardımı, ses efektleri ve müzik</dd>
+        <dt>Ayarlar</dt><dd>Lobide ya da oyunu duraklatınca: nişan yardımı, 15. kat canavarının görünüşü, ses efektleri ve müzik</dd>
         <dt><kbd>P</kbd> · <kbd>M</kbd> · <kbd>K</kbd></dt><dd>Duraklat · sesi aç/kapat · admin paneli</dd>
       </dl>
     </div>
@@ -155,7 +155,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
         <li><b>İki canın var.</b> Her canavar 1 can alır, boşluğa düşmek de 1 can. Yankı kalkanı bir darbeyi emer.</li>
         <li><b>Siyah hediyeleri topla.</b> %70'i toplanınca yolun sonundaki Beacon hazır olur.</li>
         <li><b>Beacon'a bas:</b> sarı ışığı yanar ve siyah hediyeler, durdukları yerlerde sarı olarak geri gelir. Süre bitince toplanmayanlar kırılır. İstediğin zaman ışığa girip sonraki kata geç.</li>
-        <li><b>Kat 15 · Death Clock:</b> iskelet kafalı, gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dişlilerden ve yaylardan yapılmış, maskeli bir demir yılan çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir; kovalama sırasında ağı hiç bitmez.</li>
+        <li><b>Kat 15 · Death Clock:</b> iskelet kafalı, gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dişlilerden ve yaylardan yapılmış, maskeli bir demir yılan çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir; kovalama sırasında ağı hiç bitmez. Ayarlar'dan eski görünüşüne çevirebilirsin.</li>
         <li><b>Kat 40 · Celestial:</b> çiçeklerden bir dev, türlü türlü lazer yağdırır ve lazerleri tek vuruşta öldürür. 35. katta seni ziyarete gelir. Beacon'ı açmaya çalışınca onu kapatır. Haritadaki 17 mor kristalin her birinin yanında 10 saniye durup hepsini beyaza çevir.</li>
         <li><b>Kontrol noktası:</b> solda bedava bir sarı eşya seçersin, sağdaki mavi eşyaları sarı hediyelerle satın alırsın.</li>
         <li><b>Kolona:</b> geri sayım bitip gözlerini açtığında yeteneğini kullanıyor ol. Kullanmazsan kızarır ve 1 canını alır.</li>
@@ -246,8 +246,8 @@ const MON=[
  {id:'mart',n:'Mart',d:'Mavi bir mantı. Seni çok yavaş ama hiç durmadan kovalar. Değerse 1 canını alır.'},
  {id:'gong',n:'Gong',d:'Üstüne basınca seni çok yükseğe zıplatır. 4 kez çalarsan 3 saniye titreyip uyarır, sonra sinirlenip korkunç bir çığlık atar ve 8 saniye seni kovalar. Yakalarsa ölürsün.'}];
 // ---- kalıcı kayıt
-const SAVE={pts:0,own:['dalgic'],cls:'dalgic',best:0,assist:0,sfx:2,mus:2};
-try{const s=JSON.parse(localStorage.getItem('yanki3d-save')||'{}');if(typeof s.pts==='number')SAVE.pts=s.pts;if(Array.isArray(s.own))SAVE.own=s.own.filter(x=>CLS.some(c=>c.id===x));if(typeof s.cls==='string')SAVE.cls=s.cls;if(typeof s.best==='number')SAVE.best=s.best;SAVE.assist=s.assist?1:0;for(const k of ['sfx','mus'])if([0,1,2].includes(s[k]))SAVE[k]=s[k]}catch(e){}
+const SAVE={pts:0,own:['dalgic'],cls:'dalgic',best:0,assist:0,eski:0,sfx:2,mus:2};
+try{const s=JSON.parse(localStorage.getItem('yanki3d-save')||'{}');if(typeof s.pts==='number')SAVE.pts=s.pts;if(Array.isArray(s.own))SAVE.own=s.own.filter(x=>CLS.some(c=>c.id===x));if(typeof s.cls==='string')SAVE.cls=s.cls;if(typeof s.best==='number')SAVE.best=s.best;SAVE.assist=s.assist?1:0;SAVE.eski=s.eski?1:0;for(const k of ['sfx','mus'])if([0,1,2].includes(s[k]))SAVE[k]=s[k]}catch(e){}
 if(!SAVE.own.includes('dalgic'))SAVE.own.unshift('dalgic');if(!SAVE.own.includes(SAVE.cls))SAVE.cls='dalgic';
 const save=()=>{try{localStorage.setItem('yanki3d-save',JSON.stringify(SAVE))}catch(e){}};
 const CL=()=>CLS.find(c=>c.id===run.cls);
@@ -603,6 +603,25 @@ function zemBody(){const B_=[],grp=new THREE.Group();for(let i=0;i<17;i++){const
 function zemMove(c,dt,amp){const q=Math.sin(c.g.rotation.y),w=Math.cos(c.g.rotation.y);let pb=c.p,pd=c.zh.copy(c.p);pd.x-=q*.6;pd.z-=w*.6;
  c.body.seg.forEach((s,i)=>{const sp=(1.12-i*.028)*Math.max(.05,c.grow);tmp.copy(s.b).sub(pb);let l=tmp.length();if(l<1e-3){tmp.set(-q,0,-w);l=1}s.b.copy(pb).addScaledVector(tmp,sp/l);if(i<6){const m=Math.min(1,dt*9*(1-i/6));s.b.x+=(pb.x-q*sp-s.b.x)*m;s.b.y+=(pb.y-s.b.y)*m*.6;s.b.z+=(pb.z-w*sp-s.b.z)*m}
   const a=amp*Math.min(1,(i+1)/5),f=time*7-i*.62;s.d.copy(s.b);s.d.x+=w*Math.sin(f)*a;s.d.z-=q*Math.sin(f)*a;s.d.y+=Math.cos(f*.8)*a*.6;s.o.position.copy(s.d);s.o.lookAt(pd);s.o.rotateZ(Math.sin(f*.5)*.4);s.ge.rotation.z+=dt*(i%2?-5:5)*(amp>.3?2:1);s.o.scale.setScalar(Math.max(.03,c.grow));pb=s.b;pd=s.d})}
+function cadArm(sx,sy){const a=new THREE.Group(),e=new THREE.Group();a.position.set(sx*1.5,sy*.8,0);a.scale.x=sx;e.position.x=1.5;a.add(turn(mesh(CYL,CM.b,.2,1.5,.2,.75,0,0),0,0,Math.PI/2),mesh(SPH,CM.g,.3,.3,.3,1.5,0,0),e);
+ e.add(turn(mesh(CYL,CM.b,.16,1.5,.16,.75,0,0),0,0,Math.PI/2),mesh(SPH,CM.d,.36,.36,.36,1.6,0,0));for(const k of[-1,0,1])e.add(turn(mesh(CONE,CM.g,.12,.6,.12,2,k*.26,0),0,0,-Math.PI/2+k*.35));return{a,e,sx,sy}}
+// 15. kat canavarının eski görünüşü (Ayarlar'dan seçilir)
+const CN=()=>SAVE.eski?'Eski Saat':'Death Clock';
+function makeOld(){const clk=new THREE.Group(),ball=new THREE.Group(),q=Math.PI/2;
+ clk.add(turn(mesh(CYL,CM.g,2.1,.7,2.1),q),turn(mesh(CYL,CM.f,1.85,.06,1.85,0,0,.37),q),mesh(TOR,CM.d,2.05,2.05,.9),turn(mesh(CYL,CM.k,.16,.2,.16,0,0,.5),q));
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2,l=i%3?.22:.42;clk.add(turn(mesh(BOX,CM.k,i%3?.07:.13,l,.05,Math.sin(a)*(1.65-l/2),Math.cos(a)*(1.65-l/2),.42),0,0,-a))}
+ for(const x of[-1,1])clk.add(mesh(SPH,CM.d,.7,.55,.5,x*1.25,2.25,0),turn(mesh(CYL,CM.g,.12,.9,.12,x*1.2,-2.2,0),0,0,x*.5));clk.add(mesh(BOX,CM.g,.16,.6,.16,0,2.6,0));
+ const hand=(w,l,z,m)=>{const h=new THREE.Group();h.add(mesh(BOX,m,w,l,.05,0,l/2-.15,z));clk.add(h);return h};
+ const hands=[hand(.17,1,.45,CM.k),hand(.11,1.5,.49,CM.k),hand(.05,1.6,.53,CM.b)],blur=mesh(DISC,CM.blur,1.6,1.6,1.6,0,0,.56);blur.visible=false;clk.add(blur);
+ const eye=new THREE.Group(),iris=new THREE.Group(),lid=mesh(EYES,CM.b,1.34,1.34,.8,0,0,1.02);lid.visible=false;
+ iris.add(mesh(EYES,CM.i,.66,.66,.2),mesh(SPH,CM.k,.34,.34,.2,0,0,.1),mesh(SPH,CM.w,.1,.1,.08,.2,.22,.24));iris.position.z=.68;eye.add(mesh(EYES,CM.w,1.28,1.28,.7),iris);eye.position.z=1.1;
+ ball.add(mesh(EYES,CM.d,1.8,1.8,1.8),turn(mesh(TOR,CM.g,1.3,1.3,.4,0,0,.95)),eye,lid,turn(mesh(BOX,CM.f,.13,1.3,.06,-.45,2.1,0),0,0,.5),turn(mesh(BOX,CM.f,.1,1,.06,.5,2,0),0,0,-.6));
+ const arms=[[1,1],[1,-1],[-1,1],[-1,-1]].map(v=>cadArm(...v));for(const a of arms)ball.add(a.a);
+ return{clk,ball,hands,blur,iris,lid,arms}}
+function cadLook(c){const e=!!SAVE.eski,b=!!c.boom;c.clk.visible=!b&&!e;c.old.clk.visible=!b&&e;c.ball.visible=c.body.grp.visible=b&&!e;c.old.ball.visible=b&&e}
+function oldAnim(c,held){const O=c.old;O.clk.position.copy(c.clk.position);O.clk.scale.copy(c.clk.scale);O.hands.forEach((h,i)=>{h.rotation.z=c.hands[i].rotation.z});O.blur.visible=c.blur.visible;if(!c.boom)return;
+ O.ball.scale.copy(c.ball.scale);O.ball.position.copy(c.ball.position);for(const [i,a] of O.arms.entries()){const w=held?.15:1;a.a.rotation.z=a.sx*(a.sy*.45+Math.sin(time*9+i*1.7)*.25*w);a.a.rotation.y=-.35*a.sx;a.e.rotation.y=-1.05+Math.sin(time*11+i*2.1)*.4*w}
+ O.lid.visible=c.st==='done'||(time%3.1)<.1;O.iris.position.x=Math.sin(time*2.3)*.12;O.iris.position.y=Math.sin(time*1.7)*.1;O.iris.scale.setScalar(held?.7:1)}
 function makeCad(){const g=new THREE.Group(),clk=new THREE.Group(),ball=new THREE.Group(),q=Math.PI/2;g.add(clk,ball);
  clk.add(turn(mesh(CYL,CM.g,2.1,.7,2.1),q),turn(mesh(CYL,CM.dl,1.85,.06,1.85,0,0,.37),q),mesh(TOR,CM.d,2.05,2.05,.9),turn(mesh(CYL,CM.k,.16,.2,.16,0,0,.5),q));
  for(let i=0;i<12;i++){const a=i/12*Math.PI*2,l=i%3?.22:.42;clk.add(turn(mesh(BOX,CM.k,i%3?.07:.13,l,.05,Math.sin(a)*(1.65-l/2),Math.cos(a)*(1.65-l/2),.42),0,0,-a))}
@@ -621,27 +640,28 @@ function makeCad(){const g=new THREE.Group(),clk=new THREE.Group(),ball=new THRE
  const hand=(w,l,z,m)=>{const h=new THREE.Group();h.add(bone(l*.72,w*.5,0,l*.36-.1,z,0),mesh(CONE,m,w*.95,l*.36,w*.5,0,l*.84-.1,z));clk.add(h);return h};
  const hands=[hand(.2,1.1,.46,CM.bn),hand(.15,1.6,.52,CM.bn),hand(.07,1.65,.58,ZM.hot)],blur=mesh(DISC,CM.blur,1.6,1.6,1.6,0,0,.56);blur.visible=false;clk.add(blur);
  const zem=zemHead(ball),body=zemBody();
- const web=new THREE.Group();for(let i=0;i<9;i++)web.add(turn(mesh(WEBT,M.rope,2.15,2.15,2.15),i*.7,i*1.1,0));web.visible=false;ball.add(web);ball.visible=false;
+ const web=new THREE.Group();for(let i=0;i<9;i++)web.add(turn(mesh(WEBT,M.rope,2.15,2.15,2.15),i*.7,i*1.1,0));web.visible=false;g.add(web);ball.visible=false;const old=makeOld();g.add(old.clk,old.ball);
  const line=new THREE.Mesh(rope.geometry,M.rope);line.visible=false;world.add(line);
  g.position.set(pos.x,pos.y+6,pos.z+16);world.add(g);
- cad={g,clk,ball,hands,blur,jaw,eyes,pend,sk,zem,body,zh:new V(),open:.1,web,line,p:g.position,v:new V(),st:'clock',t:30,tt:0,tk:0,ev:[],ins:[],n:0,sh:[],stun:0,imm:0,lineT:0,grow:0};
+ cad={g,clk,ball,old,boom:0,hands,blur,jaw,eyes,pend,sk,zem,body,zh:new V(),open:.1,web,line,p:g.position,v:new V(),st:'clock',t:30,tt:0,tk:0,ev:[],ins:[],n:0,sh:[],stun:0,imm:0,lineT:0,grow:0};
+ cadLook(cad);
  // müzik aletleri: yol boyunca eşit aralıklarla
  const rnd=party&&party.seed?mul(party.seed+run.floor*31):Math.random,pf=boxes.filter(b=>b.kind==='plat').sort((a,b)=>a.z0-b.z0);
  for(let i=0;i<6;i++){const b=pf[Math.min(pf.length-1,(i+.25+rnd()*.5)*pf.length/6|0)],x=(b.x0+b.x1)/2+(rnd()<.5?-1:1)*Math.min(1.3,(b.x1-b.x0)/2-.9),z=(b.z0+b.z1)/2+(rnd()<.5?-1:1)*Math.min(1.3,(b.z1-b.z0)/2-.9),o=new THREE.Group(),m=makeIns(i);
   m.position.y=1.25;m.scale.setScalar(1.15);o.add(m,mesh(CYL,CM.ray,.5,26,.5,0,13,0));o.position.set(x,b.y1,z);world.add(o);cad.ins.push({o,m,k:i,p:new V(x,b.y1+1.1,z),got:0})}}
-function cadStart(){makeCad();run.mon='cad';state='play';ov.hidden=true;lock();banner('DEATH CLOCK','Kat '+run.floor+' · 6 müzik aletini topla, yoksa saat uyanır!',4200);snd(660,.1,'square',.04);setTimeout(()=>snd(520,.1,'square',.04),400)}
+function cadStart(){makeCad();run.mon='cad';state='play';ov.hidden=true;lock();banner(SAVE.eski?'ESKİ SAAT':'DEATH CLOCK','Kat '+run.floor+' · 6 müzik aletini topla, yoksa saat uyanır!',4200);snd(660,.1,'square',.04);setTimeout(()=>snd(520,.1,'square',.04),400)}
 function cadDut(c,t0){const N=[[0,740,.17],[.3,740,.17]];for(let i=0;i<6;i++)N.push([.62+i*.11,i%2?1175:880,.09]);for(const [t,f,d] of N)celAt(c,t0+t,()=>snd(f,d,'square',.07))}
 function cadAlarm(c){c.st='alarm';c.t=2.8;cadDut(c,0);cadDut(c,1.4);banner('DÜT DÜT DÜDİDÜDİDÜDİ!','Saat patlamak üzere!',2600)}
-function cadBoom(c){c.st='chase';c.clk.visible=false;c.ball.visible=c.body.grp.visible=true;c.grow=0;c.body.seg.forEach((s,i)=>s.b.set(c.p.x+Math.cos(i*.8)*.5,c.p.y+Math.sin(i*.8)*.5,c.p.z+i*.06));c.stun=.9;c.imm=0;c.v.set(0,0,0);
+function cadBoom(c){c.st='chase';c.boom=1;cadLook(c);c.grow=0;c.body.seg.forEach((s,i)=>s.b.set(c.p.x+Math.cos(i*.8)*.5,c.p.y+Math.sin(i*.8)*.5,c.p.z+i*.06));c.stun=.9;c.imm=0;c.v.set(0,0,0);
  for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=.6+(i%3)*.6,m=mesh(i%4===3?CONE:BOX,[CM.g,CM.bn,CM.d][i%3],.3+Math.random()*.5,.3+Math.random()*.7,.12+Math.random()*.2,c.p.x+Math.cos(a)*r,c.p.y+Math.sin(a)*r,c.p.z);world.add(m);c.sh.push({m,v:new V(Math.cos(a)*(5+Math.random()*9),4+Math.sin(a)*8+Math.random()*5,(Math.random()-.5)*14),r:Math.random()*10,t:2.6})}
- puff(c.p,30,'k',14);puff(c.p,24,'w',12);noise(1.3,.9,1500,90);snd(70,.9,'sine',.12,32);frame.classList.add('hit');setTimeout(()=>frame.classList.remove('hit'),500);shakeT=.9;banner('SAAT KIRILDI!',run.cls==='agci'?'Death Clock çıktı! Ağın artık sonsuz: ona ağ at, oyala, aletleri topla':'Death Clock çıktı! Kaç ve kalan müzik aletlerini topla',3400)}
-function cadDone(c){c.st='done';c.tt=0;c.ev=[];c.web.visible=c.blur.visible=false;addPts(300);banner('Death Clock sakinleşti!','Bütün müzik aletlerini topladın · +300 puan',3400);
+ puff(c.p,30,'k',14);puff(c.p,24,'w',12);noise(1.3,.9,1500,90);snd(70,.9,'sine',.12,32);frame.classList.add('hit');setTimeout(()=>frame.classList.remove('hit'),500);shakeT=.9;banner('SAAT KIRILDI!',run.cls==='agci'?CN()+' çıktı! Ağın artık sonsuz: ona ağ at, oyala, aletleri topla':CN()+' çıktı! Kaç ve kalan müzik aletlerini topla',3400)}
+function cadDone(c){c.st='done';c.tt=0;c.ev=[];c.web.visible=c.blur.visible=false;addPts(300);banner(CN()+' sakinleşti!','Bütün müzik aletlerini topladın · +300 puan',3400);
  [523,659,784,1047,784,1047].forEach((f,i)=>celAt(c,.1+i*.16,()=>snd(f,.3,'triangle',.06)))}
 function cadClear(){if(!cad)return;world.remove(cad.g,cad.line,cad.body.grp);for(const i of cad.ins)world.remove(i.o);for(const s of cad.sh)world.remove(s.m);cad=null}
 // Ağcı: halka Death Clock'un üstündeyse ağ onu sarar
 function cadAim(h){const c=cad;if(c.st!=='chase'||c.stun>0||c.imm>0||c.p.distanceTo(pos)>run.range*1.4)return;tmp.copy(c.p).sub(ray.ray.origin);const al=tmp.dot(ray.ray.direction);if(al<0)return;
  const off=Math.sqrt(Math.max(0,tmp.lengthSq()-al*al));if(off<(SAVE.assist?5:3.4)&&!(h&&h.distance<al-2.2))aim={point:c.p.clone(),box:{kind:'cad'},under:false,cad:1}}
-function cadWeb(){const c=cad;if(!c||c.st!=='chase'||c.stun>0||c.imm>0)return;if(run.fluid<25)return lowPower();run.fluid-=25;lastAb=time;c.stun=3;c.imm=.5;c.lineT=.35;c.v.set(0,0,0);c.web.visible=true;puff(c.p,16,'w',7);snd(1300,.09,'sawtooth',.04,320);snd(240,.4,'triangle',.06,90);say('Death Clock ağa takıldı! 3 saniyen var')}
+function cadWeb(){const c=cad;if(!c||c.st!=='chase'||c.stun>0||c.imm>0)return;if(run.fluid<25)return lowPower();run.fluid-=25;lastAb=time;c.stun=3;c.imm=.5;c.lineT=.35;c.v.set(0,0,0);c.web.visible=true;puff(c.p,16,'w',7);snd(1300,.09,'sawtooth',.04,320);snd(240,.4,'triangle',.06,90);say(CN()+' ağa takıldı! 3 saniyen var')}
 function cadUpdate(dt,frz){const c=cad;c.tt+=dt;
  for(const i of c.ins){if(i.got)continue;i.m.rotation.y+=dt*1.6;i.m.position.y=1.25+Math.sin(time*2.5+i.k)*.12;
   if(c.st!=='done'&&i.p.distanceTo(pos)<1.6){i.got=1;i.o.visible=false;c.n++;addPts(20);puff(i.p,18,'y',6);snd(INN[i.k],.35,'triangle',.07);snd(INN[i.k]*1.5,.35,'sine',.04);
@@ -651,14 +671,14 @@ function cadUpdate(dt,frz){const c=cad;c.tt+=dt;
  if(c.sh.length&&c.sh[0].t<=0)c.sh=[];
  if(c.lineT>0){c.lineT-=dt;tmp.copy(c.p).sub(pos);const L=tmp.length();c.line.visible=c.lineT>0&&L>.1;c.line.position.copy(pos).addScaledVector(tmp,.5);c.line.scale.set(1.6,L,1.6);c.line.quaternion.setFromUnitVectors(UP,tmp.normalize())}
  const face=Math.atan2(pos.x-c.p.x,pos.z-c.p.z);
- if(c.st==='done'){c.p.y+=dt*(1+c.tt*3);c.g.rotation.y+=dt*3;c.g.scale.setScalar(Math.max(.01,1-c.tt/2.6));if(c.body.grp.visible){c.grow=Math.max(.02,1-c.tt/2.6);zemMove(c,dt,.15)}if(Math.random()<dt*14)puff(c.p,1,'y',4);if(c.tt>2.5)cadClear();return}
+ if(c.st==='done'){oldAnim(c,1);c.p.y+=dt*(1+c.tt*3);c.g.rotation.y+=dt*3;c.g.scale.setScalar(Math.max(.01,1-c.tt/2.6));if(c.body.grp.visible){c.grow=Math.max(.02,1-c.tt/2.6);zemMove(c,dt,.15)}if(Math.random()<dt*14)puff(c.p,1,'y',4);if(c.tt>2.5)cadClear();return}
  c.g.rotation.y=face;
  if(c.st==='clock'||c.st==='alarm'){tmp.set(pos.x-Math.sin(yaw)*13+Math.cos(yaw)*5,pos.y+5.5+Math.sin(c.tt)*.5,pos.z-Math.cos(yaw)*13-Math.sin(yaw)*5);c.p.lerp(tmp,Math.min(1,dt*1.2));if(frz)return;c.t-=dt;
   const h=c.hands,al=c.st==='alarm',pu=Math.max(0,1-((c.t<6?.5:1)-c.tk)*5);c.jaw.rotation.x=al?.3+Math.sin(time*48)*.22:.04+pu*.3;c.pend.rotation.z=Math.sin(c.tt*(al?14:Math.PI))*(al?.8:.45);c.sk.rotation.y=al?Math.sin(time*31)*.18:Math.sin(c.tt*.9)*.22;c.sk.rotation.z=al?Math.sin(time*27)*.12:0;for(const e of c.eyes)e.scale.setScalar(al?.13+Math.sin(time*30)*.03:.085);
   if(c.st==='clock'){h[0].rotation.z=-c.tt*.05;h[1].rotation.z=-c.tt*.6;h[2].rotation.z=-Math.floor(c.tt)*Math.PI/30*5;c.tk-=dt;if(c.tk<=0){c.tk=c.t<6?.5:1;c.tik=!c.tik;snd(c.tik?1500:1150,.03,'square',.022)}
    if(c.t<=0)cadAlarm(c)}
   else{h[0].rotation.z-=dt*67;h[1].rotation.z-=dt*149;h[2].rotation.z-=dt*211;c.blur.visible=true;const k=1-c.t/2.8;c.clk.position.set((Math.random()-.5)*.5*k,(Math.random()-.5)*.5*k,0);c.clk.scale.setScalar(1+k*.35);if(c.t<=0)cadBoom(c)}
-  return}
+  oldAnim(c);return}
  // kovalama
  c.grow=Math.min(1,c.grow+dt*2);c.ball.scale.setScalar(Math.max(.05,c.grow+Math.sin(c.grow*Math.PI)*.35));
  const held=c.stun>0;if(!frz){if(held){c.stun-=dt;if(c.stun<=0&&c.web.visible){c.web.visible=false;puff(c.p,14,'w',8);snd(180,.3,'sawtooth',.06,600)}}else c.imm-=dt}
@@ -666,7 +686,7 @@ function cadUpdate(dt,frz){const c=cad;c.tt+=dt;
  {const z=c.zem,D=c.p.distanceTo(pos),want=held?.12:D<16?1:.18;c.open+=(want-c.open)*Math.min(1,dt*(want>c.open?7:3));const jit=held?Math.sin(time*37)*.03:Math.sin(time*23)*.05*c.open;z.doors[0].rotation.y=-(c.open*1.05+jit);z.doors[1].rotation.y=c.open*1.05+jit;
   z.g1.rotation.z+=dt*(held?2:13);z.g2.rotation.z-=dt*(held?2:16);z.halo.rotation.z=Math.round(Math.sin(time*1.9)*5)*.07;const u=1+Math.sin(time*9)*.12;z.core.scale.set(.62*u,1.05*u,.35);
   c.ball.rotation.x=-Math.atan2(pos.y-c.p.y,Math.max(.5,Math.hypot(pos.x-c.p.x,pos.z-c.p.z)))*.8;c.ball.rotation.z=Math.sin(time*3.1)*.22;
-  zemMove(c,dt,held?.5:.32);if(Math.random()<dt*22)puff(c.body.seg[Math.random()*17|0].d,1,Math.random()<.35?'c':'k',2)}
+  zemMove(c,dt,held?.5:.32);oldAnim(c,held);if(!SAVE.eski&&Math.random()<dt*22)puff(c.body.seg[Math.random()*17|0].d,1,Math.random()<.35?'c':'k',2)}
  if(frz)return;
  const L=tmp.copy(pos).sub(c.p).length();c.tk-=dt;if(c.tk<=0){c.tk=clamp(L*.03,.18,.8);snd(c.tik?196:147,.1,'square',.05);c.tik=!c.tik}
  if(!held){const sp=Math.max(19,RUN*run.spd*2)*(L>40?1.7:1);tmp.multiplyScalar(sp/Math.max(L,.1)).sub(c.v);c.v.addScaledVector(tmp,Math.min(1,dt*3.2));c.p.addScaledVector(c.v,dt);
@@ -899,7 +919,7 @@ function die(why){if(party&&state==='play'&&others().some(pAlive)){spectate();re
  state='dead';run.hp=0;unlock();gr=cl=null;puff(pos,40,'w',9);snd(220,.6,'sawtooth',.06,40);SAVE.best=Math.max(SAVE.best,run.floor);save();
  setTimeout(()=>show(`<div class="card"><h2>${why}</h2><p>Kat <span class="stat">${run.floor}</span> · <span class="stat">${run.total}</span> hediye · <span class="stat">${run.kills}</span> canavar<br>Bu oyunda <span class="stat">${run.pts}</span> puan kazandın · toplam puan <span class="stat">${SAVE.pts}</span></p><div class="row"><button data-act="go">Yeniden dene</button><button class="alt" data-act="shop">Market</button><button class="alt" data-act="lobby">Lobi</button></div></div>`),600)}
 function pause(){if(state!=='play')return;state='pause';unlock();pauseScreen()}
-function setScreen(){show(`<div class="card"><h2>Ayarlar</h2><div class="ups"><button data-set="assist" aria-pressed="${!!SAVE.assist}">Nişan yardımı<small>Kapalı: ağ tam ortadaki halkanın gösterdiği yere gider. Açık: ağ yakındaki tutunma taşına ve pede kendiliğinden yönelir.</small><b>${SAVE.assist?'Açık':'Kapalı'} · değiştirmek için bas</b></button>${[['sfx','Ses efektleri','Adım, zıplama, ağ, hediye ve canavar sesleri.'],['mus','Müzik','Arka planda çalan müzik. Kovalanınca hızlanır.']].map(([k,n,d])=>`<button data-set="${k}" aria-pressed="${SAVE[k]>0&&!muted}">${n}<small>${d}</small><b>${muted?'M tuşuyla susturulmuş · sesi açmak için bas':['Kapalı','Kısık','Açık'][SAVE[k]]+' · değiştirmek için bas'}</b></button>`).join('')}</div><div class="row" style="margin-top:14px"><button class="alt" data-act="setclose">Geri</button></div></div>`)}
+function setScreen(){show(`<div class="card"><h2>Ayarlar</h2><div class="ups four"><button data-set="assist" aria-pressed="${!!SAVE.assist}">Nişan yardımı<small>Kapalı: ağ tam ortadaki halkanın gösterdiği yere gider. Açık: ağ yakındaki tutunma taşına ve pede kendiliğinden yönelir.</small><b>${SAVE.assist?'Açık':'Kapalı'} · değiştirmek için bas</b></button><button data-set="eski" aria-pressed="${!!SAVE.eski}">15. kat canavarı<small>Death Clock: iskelet saat ve maskeli demir yılan. Eski Saat: gri saat ve dört kollu, kocaman gözlü top.</small><b>${CN()} · değiştirmek için bas</b></button>${[['sfx','Ses efektleri','Adım, zıplama, ağ, hediye ve canavar sesleri.'],['mus','Müzik','Arka planda çalan müzik. Kovalanınca hızlanır.']].map(([k,n,d])=>`<button data-set="${k}" aria-pressed="${SAVE[k]>0&&!muted}">${n}<small>${d}</small><b>${muted?'M tuşuyla susturulmuş · sesi açmak için bas':['Kapalı','Kısık','Açık'][SAVE[k]]+' · değiştirmek için bas'}</b></button>`).join('')}</div><div class="row" style="margin-top:14px"><button class="alt" data-act="setclose">Geri</button></div></div>`)}
 function pauseScreen(){show(`<div class="card"><h2>Duraklatıldı</h2><div class="row"><button data-act="resume">Devam et</button><button class="alt" data-act="fs">${fsOn?'Tam ekrandan çık':'Tam ekran'}</button><button class="alt" data-act="settings">Ayarlar</button><button class="alt" data-act="admin">Admin</button><button class="alt" data-act="lobby">Lobi</button></div></div>`)}
 // tam ekran: tarayıcı izin vermezse oyun sayfanın tamamını kaplar
 let fsOn=false;const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -936,7 +956,7 @@ function animate(dt){
  if(gr){gr.t+=dt;const k=Math.min(1,gr.t/.09);shooter.lookAt(gr.p);shooter.getWorldPosition(tmp);tmp2.copy(gr.p).sub(tmp).multiplyScalar(k);const L=Math.max(.01,tmp2.length());rope.visible=true;rope.position.copy(tmp).addScaledVector(tmp2,.5);rope.scale.set(1+(1-k)*.6,L,1+(1-k)*.6);rope.quaternion.setFromUnitVectors(UP,tmp2.normalize());
   splat.visible=k>=1;if(k>=1){splat.position.copy(gr.p);splat.scale.setScalar(.22+.08*Math.max(0,1-(gr.t-.09)*6))}}
  else{rope.visible=false;splat.visible=false;shooter.rotation.set(0,0,0)}
- {const on=run&&cad&&cad.st==='chase'&&state!=='title'&&state!=='party',k=Math.min(1,dt*1.8),near=on&&state==='play'?clamp(1-(cad.p.distanceTo(pos)-4)/26,0,1):0;scene.background.lerp(on?DREAD:SKY,k);scene.fog.color.copy(scene.background);scene.fog.density+=((on?.021:.017)-scene.fog.density)*k;drdE.style.opacity=near?(near*(.55+.2*Math.sin(time*5))).toFixed(2):0;if(on&&near>.6&&shakeT<.12)shakeT=.12}
+ {const on=run&&cad&&!SAVE.eski&&cad.st==='chase'&&state!=='title'&&state!=='party',k=Math.min(1,dt*1.8),near=on&&state==='play'?clamp(1-(cad.p.distanceTo(pos)-4)/26,0,1):0;scene.background.lerp(on?DREAD:SKY,k);scene.fog.color.copy(scene.background);scene.fog.density+=((on?.021:.017)-scene.fog.density)*k;drdE.style.opacity=near?(near*(.55+.2*Math.sin(time*5))).toFixed(2):0;if(on&&near>.6&&shakeT<.12)shakeT=.12}
  aim=null;const web=state==='play'&&run.cls==='agci';
  if(web&&!gr){cam.updateMatrixWorld();if(freeM&&mx!==null)AIMV.set(mx*2-1,1-my*2);else AIMV.copy(CEN);ray.setFromCamera(AIMV,cam);ray.near=Math.max(0,tmp.copy(pos).sub(cam.position).dot(ray.ray.direction));const h=ray.intersectObjects(targets,false)[0];let rh=null;
   if(h&&h.point.distanceTo(pos)<=run.range){const bx=h.object.userData.box||h.object.userData.boxes[h.instanceId];rh={point:h.point,box:bx,under:bx.kind!=='bar'&&!!h.face&&h.face.normal.y<-.5}}
@@ -983,11 +1003,11 @@ function animate(dt){
   else if(cel&&cel.near)ht='Kristal beyaza dönüyor: '+Math.floor(cel.near.k)+' / 10 saniye (uzaklaşırsan kaldığın yerden devam eder)';
   else if(cel&&cel.st==='crys')ht='Mor kristallerin yanında 10 saniye dur, hepsini beyaza çevir. Lazerlerden kaç!';
   else if(cad&&cad.st==='alarm')ht='Saat patlıyor! Uzaklaş!';
-  else if(cad&&cad.st==='chase'&&!(tmpHT>0))ht='Death Clock kovalıyor! Müzik aletlerini topla ('+cad.n+'/6)'+(run.cls==='agci'?' · halkayı ona getir, E / sol tık: ağ atıp oyala (ağın şimdi sonsuz)':' · Shift ile atılırsan dokunamaz');
+  else if(cad&&cad.st==='chase'&&!(tmpHT>0))ht=CN()+' kovalıyor! Müzik aletlerini topla ('+cad.n+'/6)'+(run.cls==='agci'?' · halkayı ona getir, E / sol tık: ağ atıp oyala (ağın şimdi sonsuz)':' · Shift ile atılırsan dokunamaz');
   else if(beacon.st===2)ht='Sarı hediyeleri topla, sonra beacon\'ın ışığına gir';
   else if(nearPick){const u=nearPick.u;ht=nearPick.kind==='y'?'Sarı eşya · '+u.n+': '+u.d+' (almak için üstüne yürü)':'Mavi eşya · '+u.n+' · '+u.c+' sarı hediye'+(run.gold<u.c?' ('+(u.c-run.gold)+' eksik)':' (satın almak için üstüne yürü)')+': '+u.d}
   else if(tmpHT>0)ht=tmpH;
-  else if(cad&&cad.st==='clock')ht='Işık sütunlarındaki müzik aletlerini topla. '+Math.ceil(cad.t)+' saniye içinde bir alet almazsan Death Clock uyanır!';
+  else if(cad&&cad.st==='clock')ht='Işık sütunlarındaki müzik aletlerini topla. '+Math.ceil(cad.t)+' saniye içinde bir alet almazsan '+CN()+' uyanır!';
   else if(gnd&&gnd.kind!=='anchor'&&gnd.kind!=='orb'&&edgeDist(gnd)<1.1)ht='F / sağ tık: platformun altına geç';
   else if(run.fluid<c.c)ht=c.e[0].toUpperCase()+c.e.slice(1)+' az: yere, taşa ya da bir platformun altına değ';
   else if(touchMode&&time-tStart<10)ht='Sol taraf: parmağını kaydırıp yürü · sağ taraf: kaydırıp etrafa bak';
@@ -1056,7 +1076,7 @@ const endP=e=>{if(e.pointerType==='touch'&&TE)return;if(joy&&e.pointerId===joy.i
 addEventListener('pointerup',endP);
 $('#fsB').addEventListener('click',e=>{toggleFs();e.currentTarget.blur()});lobbyB.addEventListener('click',()=>lobby());adminB.addEventListener('click',()=>adminScreen());addEventListener('pointercancel',endP);
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;snd(560,.06,'triangle',.05,840);
- if(d.act==='go')newRun();else if(d.act==='fs')toggleFs();else if(d.act==='settings')setScreen();else if(d.act==='setclose'){if(state==='pause')pauseScreen();else titleScreen()}else if(d.set){const k=d.set;if(k==='assist')SAVE.assist=SAVE.assist?0:1;else if(muted){muted=false;if(!SAVE[k])SAVE[k]=2}else SAVE[k]=(SAVE[k]+2)%3;save();setVol();snd(660,.1,'square',.04);setScreen();const q=ov.querySelector('[data-set='+k+']');if(q)q.focus({preventScroll:true})}else if(d.act==='resume')resume();else if(d.act==='shop')shopScreen();else if(d.act==='lobby'||d.act==='back')lobby();else if(d.act==='reroll')monScreen(1);else if(d.act==='admin')adminScreen();else if(d.act==='admclose')admClose();else if(d.act==='admpw')admPw();else if(d.act==='party')partyScreen();else if(d.act==='pcreate')partyJoin(Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),true);else if(d.act==='pjoin'){const i=ov.querySelector('#pcode');partyJoin(i?i.value:'')}else if(d.act==='pstart')partyStart();else if(d.act==='pleave')partyLeave();else if(d.adm)admAct(d.adm)
+ if(d.act==='go')newRun();else if(d.act==='fs')toggleFs();else if(d.act==='settings')setScreen();else if(d.act==='setclose'){if(state==='pause')pauseScreen();else titleScreen()}else if(d.set){const k=d.set;if(k==='assist'||k==='eski'){SAVE[k]=SAVE[k]?0:1;if(k==='eski'&&cad)cadLook(cad)}else if(muted){muted=false;if(!SAVE[k])SAVE[k]=2}else SAVE[k]=(SAVE[k]+2)%3;save();setVol();snd(660,.1,'square',.04);setScreen();const q=ov.querySelector('[data-set='+k+']');if(q)q.focus({preventScroll:true})}else if(d.act==='resume')resume();else if(d.act==='shop')shopScreen();else if(d.act==='lobby'||d.act==='back')lobby();else if(d.act==='reroll')monScreen(1);else if(d.act==='admin')adminScreen();else if(d.act==='admclose')admClose();else if(d.act==='admpw')admPw();else if(d.act==='party')partyScreen();else if(d.act==='pcreate')partyJoin(Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),true);else if(d.act==='pjoin'){const i=ov.querySelector('#pcode');partyJoin(i?i.value:'')}else if(d.act==='pstart')partyStart();else if(d.act==='pleave')partyLeave();else if(d.adm)admAct(d.adm)
  else if(d.mon)pickMon(+d.mon);else if(d.cls)clsClick(d.cls)});
 for(const b of document.querySelectorAll('#touch button')){const k=b.dataset.k;
  const down=()=>{if(state!=='play')return;b.classList.add('down');
