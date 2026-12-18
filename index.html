@@ -224,7 +224,7 @@ const CLS=[
  {id:'agci',n:'Ağcı',p:300,e:'ağ sıvısı',c:25,d:'E basılı (havadayken): bir yola, platforma ya da pede ağ at ve sallan, bırakınca hızınla fırla. Ağ asılıyken sıvın yavaşça azalır; boşluğa atarsan daha hızlı, 8 saniyede biter. Havada biraz daha yavaş düşer.'},
  {id:'planor',n:'Planör',p:400,e:'süzülme',c:5,d:'E basılı (havadayken): kanatlarını aç ve süzülerek uç.'},
  {id:'avci',n:'Hazine Avcısı',p:800,e:'mıknatıs',c:35,d:'E: yakındaki hediyeleri kendine çek. Mavi eşyalar iki kat etkili.'},
- {id:'kosucu',n:'Koşucu',p:500,e:'sonsuz koşu',c:0,d:'E basılı: yerde çok hızlı koş. R basılı: havada koş. Gücü sonsuzdur. Koşarken yol mayınları patlar ama sana zarar vermez.'}];
+ {id:'kosucu',n:'Koşucu',p:0,e:'sonsuz koşu',c:0,d:'E basılı: yerde çok hızlı koş. R basılı: havada koş. Gücü sonsuzdur. Koşarken yol mayınları patlar ama sana zarar vermez.'}];
 const UPS=[
  {id:'range',n:'Uzun ağ',d:'Ağın %35 daha uzağa yetişir.',max:2,cls:'agci',a:r=>r.range*=1.35},
  {id:'reel',n:'Güçlü makara',d:'Ağ seni %50 daha hızlı yukarı çeker.',max:2,cls:'agci',a:r=>r.reel*=1.5},
@@ -252,7 +252,7 @@ const MON=[
 // ---- kalıcı kayıt
 const SAVE={pts:0,own:['dalgic'],cls:'dalgic',best:0,assist:0,eski:0,tog:0,mode:'std',sfx:2,mus:2};
 try{const s=JSON.parse(localStorage.getItem('yanki3d-save')||'{}');if(typeof s.pts==='number')SAVE.pts=s.pts;if(Array.isArray(s.own))SAVE.own=s.own.filter(x=>CLS.some(c=>c.id===x));if(typeof s.cls==='string')SAVE.cls=s.cls;if(typeof s.best==='number')SAVE.best=s.best;SAVE.assist=s.assist?1:0;SAVE.eski=s.eski?1:0;SAVE.tog=s.tog?1:0;if(['rahat','std','asiri'].includes(s.mode))SAVE.mode=s.mode;for(const k of ['sfx','mus'])if([0,1,2].includes(s[k]))SAVE[k]=s[k]}catch(e){}
-if(!SAVE.own.includes('dalgic'))SAVE.own.unshift('dalgic');if(!SAVE.own.includes(SAVE.cls))SAVE.cls='dalgic';
+const FREE=CLS.filter(c=>!c.p).map(c=>c.id);for(const k of FREE)if(!SAVE.own.includes(k))SAVE.own.push(k);if(!SAVE.own.includes(SAVE.cls))SAVE.cls='dalgic';
 const save=()=>{try{localStorage.setItem('yanki3d-save',JSON.stringify(SAVE))}catch(e){}};
 const CL=()=>CLS.find(c=>c.id===run.cls);
 // ---- durum
@@ -917,7 +917,7 @@ function admAct(k){const inRun=!!run&&(prevSt==='play'||prevSt==='pause');if(k!=
  else if(k==='spd')admin.spd=admin.spd>=3?1:admin.spd+.5;else if(k==='jump')admin.jump=admin.jump>=3?1:admin.jump+.5;
  else if(k==='pts'){SAVE.pts+=1000;save();admNote='+1000 puan eklendi. Toplam: '+SAVE.pts}
  else if(k==='unlock'){SAVE.own=CLS.map(c=>c.id);save();admNote='Bütün sınıflar açıldı. Marketten seçebilirsin.'}
- else if(k==='reset'){if(!resetArm){resetArm=1}else{resetArm=0;SAVE.pts=0;SAVE.own=['dalgic'];SAVE.cls='dalgic';SAVE.best=0;save();admNote='Kayıtlar sıfırlandı.'}}
+ else if(k==='reset'){if(!resetArm){resetArm=1}else{resetArm=0;SAVE.pts=0;SAVE.own=[...FREE];SAVE.cls='dalgic';SAVE.best=0;save();admNote='Kayıtlar sıfırlandı.'}}
  else if(inRun){
   if(k==='heal')run.hp=run.maxHp;else if(k==='life'){run.maxHp++;run.hp=run.maxHp}else if(k==='shield')run.shield++;else if(k==='gold')run.gold+=20;
   else if(k==='blue'){for(const u of BLUE)if(!run.blue[u.id]&&(!u.cls||u.cls===run.cls||u.cls2===run.cls))applyBlue(u.id)}
