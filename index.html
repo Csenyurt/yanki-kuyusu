@@ -344,8 +344,11 @@ function addPlat(cx,top,cz,w,h,d,kind){
  for(const [sx,sz] of [[-1,-1],[1,1],[-1,1],[1,-1]])if(Math.random()<.5){const c=mesh(CONE,M.stone,.3,.9+Math.random(),.3,cx+sx*(w/2-.3),top-h-.5,cz+sz*(d/2-.3));c.rotation.x=Math.PI;world.add(c)}
  if(kind==='anchor'){const r=mesh(TOR,M.mint,1.1,1.1,.25,cx,top-h-.15,cz);r.rotation.x=Math.PI/2;world.add(r)}
  boxes.push(b);return b}
+// hediye parçaları tek geometride birleşir: çok hediye varken de oyun akıcı kalır
+const mergeG=L=>{const P=[],N=[],o=new THREE.Object3D();for(const [g0,s,p] of L){o.scale.set(...s);o.position.set(...p);o.updateMatrix();const g=(g0.index?g0.toNonIndexed():g0.clone()).applyMatrix4(o.matrix);P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array)}const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.Float32BufferAttribute(P,3));r.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return r};
+const RIBG=mergeG([[BOX,[.64,.64,.12],[0,0,0]],[BOX,[.12,.64,.64],[0,0,0]],[TOR,[.16,.16,.16],[0,.4,0]]]);
 function addGift(x,y,z,under,yel){const g=new THREE.Group(),a=yel?M.gold:M.giftK,r=yel?M.coral:M.giftKR;
- g.add(mesh(BOX,a,.6,.6,.6),mesh(BOX,r,.64,.64,.12),mesh(BOX,r,.12,.64,.64),mesh(TOR,r,.16,.16,.16,0,.4,0));
+ g.add(mesh(BOX,a,.6,.6,.6),mesh(RIBG,r));
  if(under)g.rotation.z=Math.PI;g.position.set(x,y,z);world.add(g);const o={g,p:new V(x,y,z),o:new V(x,y,z),under,got:0,ph:Math.random()*6,pull:0,yel:!!yel};gifts.push(o);return o}
 function addPick(kind,u,x,z,top){const g=new THREE.Group();g.add(mesh(CYL,M.anchor,.35,.5,.35,0,.25,0));
  const gem=mesh(kind==='y'?OCT:ICO,kind==='y'?M.gold:M.blueI,.32,.32,.32,0,1.05,0);g.add(gem);g.position.set(x,top,z);world.add(g);
@@ -375,15 +378,16 @@ function updKol(dt){const k=kol;k.t-=dt;
  else if(k.st==='mad'&&k.t<=0)kolHide()}
 function addShadow(){const g=new THREE.Group();g.add(new THREE.Mesh(CAPS,M.shade),mesh(BOX,M.eyeC,.07,.1,.04,-.1,.42,.38),mesh(BOX,M.eyeC,.07,.1,.04,.1,.42,.38));g.visible=false;world.add(g);shd={g,trail:[],p:new V(),on:0,start:time}}
 let IP=[],IC=[];
-function bridge(a,b,dx,dz){const ext=(o,dx,dz)=>Math.min((o.x1-o.x0)/2/Math.max(1e-3,Math.abs(dx)),(o.z1-o.z0)/2/Math.max(1e-3,Math.abs(dz)));
- const ra=ext(a,dx,dz),rb=ext(b,dx,dz),ax=(a.x0+a.x1)/2+dx*(ra-.5),az=(a.z0+a.z1)/2+dz*(ra-.5),bx=(b.x0+b.x1)/2-dx*(rb-.5),bz=(b.z0+b.z1)/2-dz*(rb-.5);
- const L=Math.hypot(bx-ax,bz-az),k=Math.max(2,Math.ceil(L/.7)+1);
- for(let i=0;i<k;i++){const t=i/(k-1),x=ax+(bx-ax)*t,z=az+(bz-az)*t,y=a.y1+(b.y1-a.y1)*t;
-  boxes.push({x0:x-1.1,x1:x+1.1,y0:y-.45,y1:y,z0:z-1.1,z1:z+1.1,kind:'bridge'});IP.push([x,y-.225,z,2.2,.45,2.2,boxes[boxes.length-1]]);RD.push({x,y,z,i,k,dx,dz})}}
+// merdiven: iki platformun kenarları arasında, platformların genişliğinde basamaklar
+function bridge(a,b,dx,dz){const C=(o,q)=>(o[q+'0']+o[q+'1'])/2,W=(o,q)=>o[q+'1']-o[q+'0'],gap=q=>Math.abs(C(b,q)-C(a,q))-(W(a,q)+W(b,q))/2;
+ const m=gap('x')>gap('z')?'x':'z',c=m==='x'?'z':'x',sg=C(b,m)>C(a,m)?1:-1,m0=(sg>0?a[m+'1']:a[m+'0'])-sg*.5,m1=(sg>0?b[m+'0']:b[m+'1'])+sg*.5,rise=b.y1-a.y1;
+ const k=Math.max(3,Math.ceil(Math.abs(m1-m0)/.7)+1,Math.ceil(Math.abs(rise)/.3)+1,Math.ceil(Math.abs(C(b,c)-C(a,c))/1.2)+1);
+ for(let i=0;i<k;i++){const t=i/(k-1),pm=m0+(m1-m0)*t,pc=C(a,c)+(C(b,c)-C(a,c))*t,w=W(a,c)+(W(b,c)-W(a,c))*t-.06,y=a.y1+rise*t,x=m==='x'?pm:pc,z=m==='x'?pc:pm,hx=m==='x'?.5:w/2,hz=m==='x'?w/2:.5;
+  boxes.push({x0:x-hx,x1:x+hx,y0:y-.45,y1:y,z0:z-hz,z1:z+hz,kind:'bridge',wide:c});IP.push([x,y-.225,z,hx*2,.45,hz*2,boxes[boxes.length-1]]);RD.push({x,y,z,i,k,dx,dz,w,c})}}
 function column(x,z,top,w=.7){boxes.push({x0:x-w/2,x1:x+w/2,y0:top-70,y1:top,z0:z-w/2,z1:z+w/2,kind:'pillar'});IC.push([x,top-35,z,w,70,w,boxes[boxes.length-1]])}
 function pillars(b){column(b.x0+.45,b.z0+.45,b.y0);column(b.x1-.45,b.z1-.45,b.y0)}
-function arch(a,dx,dz){const cx=(a.x0+a.x1)/2,cz=(a.z0+a.z1)/2,px=-dz,pz=dx;for(const s of [-1,1])column(cx+px*s*2.6,cz+pz*s*2.6,a.y1,.6);
- const bar=mesh(BOX,M.stone,5.8,.5,.5,cx,a.y1-.25,cz);bar.rotation.y=Math.atan2(-dx,-dz);bar.userData.box={kind:'bar'};targets.push(bar);world.add(bar)}
+function arch(a,dx,dz,hw){const cx=(a.x0+a.x1)/2,cz=(a.z0+a.z1)/2,px=-dz,pz=dx;for(const s of [-1,1])column(cx+px*s*hw,cz+pz*s*hw,a.y1,.6);
+ const bar=mesh(BOX,M.stone,hw*2+.6,.5,.5,cx,a.y1-.25,cz);bar.rotation.y=Math.atan2(-dx,-dz);bar.userData.box={kind:'bar'};targets.push(bar);world.add(bar)}
 function build(f){
  if(world){scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isPoints){o.geometry.dispose();o.material.dispose()}})}IP=[];IC=[];RD=[];mines=[];world=new THREE.Group();scene.add(world);boxes=[];targets=[];gifts=[];ents=[];picks=[];pads=[];orbs=[];mets=[];shd=null;kol=null;cel=null;cad=null;dice=null;inOrb=null;got=0;celE.classList.remove('show');
  const rnd=party&&party.seed?mul(party.seed+f*7919):Math.random,centers=[];
@@ -396,6 +400,9 @@ function build(f){
  if(f>1){const pool=BLUE.filter(u=>(u.id==='shoe'?(run.blue.shoe||0)<5:!run.blue[u.id])&&!(u.id==='air'&&run.blue.air3)&&!(u.id==='belt'&&run.blue.ubelt)&&(!u.cls||u.cls===run.cls||u.cls2===run.cls)&&(!u.party||party));
   for(let i=0;i<3&&pool.length;i++)addPick('b',pool.splice(rnd()*pool.length|0,1)[0],-3.4,-2.6+i*2.2,cur.y1)}
  let dir=0,minY=0;const n=Math.min(8+f*2,22);
+ // her platformda en fazla 7 hediye: üstte 1-6, bazen altta 1
+ const giftsOn=(b,u)=>{const w=b.x1-b.x0,d=b.z1-b.z0,cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,n=1+(Math.pow(rnd(),1.9)*6|0),L=[];for(let t=0;t<60&&L.length<n;t++){const x=cx+(rnd()-.5)*(w-2.2),z=cz+(rnd()-.5)*(d-2.2);if(!L.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.05))L.push([x,z])}
+  for(const q of L)addGift(q[0],b.y1+.6,q[1],0);if(u||rnd()<.35)addGift(cx,b.y0-.55,cz,1)};
  const next=(w,d,gap,rise)=>{dir=clamp(dir+(rnd()-.5)*1.1,-1,1);const dx=Math.sin(dir),dz=Math.cos(dir);
   const r1=Math.abs(dx)*(cur.x1-cur.x0)/2+Math.abs(dz)*(cur.z1-cur.z0)/2,r2=Math.abs(dx)*w/2+Math.abs(dz)*d/2;
   const ox=(cur.x0+cur.x1)/2,oz=(cur.z0+cur.z1)/2;
@@ -404,14 +411,13 @@ function build(f){
   const swing=i>0&&rnd()<Math.min(.22+.03*f,.42),w=Math.max(4.2,4.8+rnd()*5-f*.12),d=Math.max(4.2,4.8+rnd()*5-f*.12),h=1+rnd()*.8;
   const gap=swing?9+rnd()*5+Math.min(4,f*.4):1.8+rnd()*2+Math.min(1.2,f*.12);
   const s=next(w,d,gap,swing?-2+rnd()*2.5:-1.6+rnd()*2.5);
-  if(swing){const my=Math.max(cur.y1,s.top)+6+rnd()*2,a=addPlat(s.mx,my,s.mz,2.4,1,2.4,'anchor');arch(a,s.dx,s.dz);if(rnd()<.5)addGift(s.mx,a.y0-.55,s.mz,1)}
+  if(swing){const my=Math.max(cur.y1,s.top)+6+rnd()*2,a=addPlat(s.mx,my,s.mz,2.4,1,2.4,'anchor');arch(a,s.dx,s.dz,Math.max(cur.x1-cur.x0,cur.z1-cur.z0,w,d)/2+1.4);if(rnd()<.5)addGift(s.mx,a.y0-.55,s.mz,1)}
   const b=addPlat(s.cx,s.top,s.cz,w,h,d,'plat');bridge(cur,b,s.dx,s.dz);pillars(b);centers.push(new V(s.cx,s.top,s.cz));
-  if(rnd()<.6)addGift(s.cx+(rnd()-.5)*(w-1.4),s.top+.6,s.cz+(rnd()-.5)*(d-1.4),0);
-  if(rnd()<.35)addGift(s.cx,b.y0-.55,s.cz,1);
+  giftsOn(b);
   if(i>1&&i<n-1&&rnd()<.25){const sd=dir+(rnd()<.5?1:-1)*Math.PI/2,sx=Math.sin(sd),sz=Math.cos(sd);let pc=b;
    for(let k=0;k<2;k++){const sw=3.8+rnd()*1.6,g2=2+rnd()*1.4,pr=Math.abs(sx)*(pc.x1-pc.x0)/2+Math.abs(sz)*(pc.z1-pc.z0)/2,ox=(pc.x0+pc.x1)/2,oz=(pc.z0+pc.z1)/2;
     const np=addPlat(ox+sx*(pr+sw/2+g2),pc.y1+(rnd()-.3)*1.2,oz+sz*(pr+sw/2+g2),sw,1,sw,'plat');bridge(pc,np,sx,sz);pillars(np);pc=np}
-   const ex=(pc.x0+pc.x1)/2,ez=(pc.z0+pc.z1)/2;addGift(ex,pc.y1+.6,ez,0);addGift(ex,pc.y0-.55,ez,1)}
+   giftsOn(pc,1)}
   cur=b;minY=Math.min(minY,s.top)}
  const s=next(8,8,2.5,-.5+rnd());const e=addPlat(s.cx,s.top,s.cz,8,1.4,8,'end');bridge(cur,e,s.dx,s.dz);pillars(e);centers.push(new V(s.cx,s.top,s.cz));
  {const bg=new THREE.Group();bg.position.set(s.cx,e.y1,s.cz);world.add(bg);
@@ -435,10 +441,10 @@ const hitBox=()=>{for(const b of boxes)if(pos.x+H.x>b.x0&&pos.x-H.x<b.x1&&pos.y+
 function moveAxis(a,d,st){if(!d)return null;pos[a]+=d;const b=hitBox();if(!b)return null;
  if(st&&a!=='y'){const r=b.y1-(pos.y-H.y);if(r>0&&r<=.55){const oy=pos.y;pos.y=b.y1+H.y+.002;if(!hitBox())return null;pos.y=oy}}
  pos[a]=d>0?b[a+'0']-H[a]-1e-3:b[a+'1']+H[a]+1e-3;return b}
-const edgeDist=b=>Math.min(pos.x-b.x0,b.x1-pos.x,pos.z-b.z0,b.z1-pos.z);
+const edgeDist=b=>b.wide?Math.min(pos[b.wide]-b[b.wide+'0'],b[b.wide+'1']-pos[b.wide]):Math.min(pos.x-b.x0,b.x1-pos.x,pos.z-b.z0,b.z1-pos.z);
 function startCling(b){cl=b;gr=null;dashT=0;pos.x=clamp(pos.x,b.x0+.3,b.x1-.3);pos.z=clamp(pos.z,b.z0+.3,b.z1-.3);pos.y=b.y0-H.y-.002;vel.set(0,0,0);canDash=1;air=run.air;puff(pos,8,'m',3);snd(500,.12,'triangle',.05,260)}
 function clingPress(){if(state!=='play')return;
- if(cl){if(edgeDist(cl)<1){pos.set(clamp(pos.x,cl.x0+.45,cl.x1-.45),cl.y1+H.y+.02,clamp(pos.z,cl.z0+.45,cl.z1-.45));cl=null;vel.set(0,4,0);puff(pos,8,'m',3);snd(400,.12,'triangle',.05,800)}else{say('Platformun ortasındasın: üste çıkmak için kenara git · Boşluk: bırak');snd(300,.08,'triangle',.03)}return}
+ if(cl){if(edgeDist(cl)<1){pos.set(clamp(pos.x,cl.x0+.45,cl.x1-.45),cl.y1+H.y+.02,clamp(pos.z,cl.z0+.45,cl.z1-.45));for(let i=0,b;i<4&&(b=hitBox())&&b.y1-cl.y1<1.2;i++)pos.y=b.y1+H.y+.02;cl=null;vel.set(0,4,0);puff(pos,8,'m',3);snd(400,.12,'triangle',.05,800)}else{say('Platformun ortasındasın: üste çıkmak için kenara git · Boşluk: bırak');snd(300,.08,'triangle',.03)}return}
  if(gnd){if(edgeDist(gnd)<1.1&&gnd.kind!=='anchor')startCling(gnd);return}
  for(const b of boxes){const pm=b.kind==='pad'?1.6:.9;if(pos.x>b.x0-pm&&pos.x<b.x1+pm&&pos.z>b.z0-pm&&pos.z<b.z1+pm){const t=pos.y+H.y;if(t>b.y0-(b.kind==='pad'?3:1.6)&&t<b.y0+.6){startCling(b);return}}}}
 function say(t){tmpH=t;tmpHT=1.6}
@@ -470,7 +476,7 @@ function fire(){if(state!=='play'||gr)return;
 function release(){if(!gr)return;gr=null;const sp=vel.length();if(sp>6){vel.multiplyScalar(1.12);vel.y+=3;puff(pos,6,'m',3);snd(260,.22,'triangle',.05,120)}else snd(300,.06,'triangle',.03)}
 // mavi eşyalar
 function spawnStuff(id){const n=4*X2(),tiles=boxes.filter(b=>b.kind==='bridge');if(!tiles.length)return;
- for(let i=0,k=0;i<80&&k<n;i++){const t=tiles[Math.random()*tiles.length|0],a=Math.random()*Math.PI*2,r=4.5+Math.random()*2,x=(t.x0+t.x1)/2+Math.cos(a)*r,z=(t.z0+t.z1)/2+Math.sin(a)*r,y=id==='orb'?t.y1+1.6:t.y1-2.5-Math.random()*2.5;
+ for(let i=0,k=0;i<80&&k<n;i++){const t=tiles[Math.random()*tiles.length|0],a=Math.random()*Math.PI*2,r=Math.max(t.x1-t.x0,t.z1-t.z0)/2+2+Math.random()*2,x=(t.x0+t.x1)/2+Math.cos(a)*r,z=(t.z0+t.z1)/2+Math.sin(a)*r,y=id==='orb'?t.y1+1.6:t.y1-2.5-Math.random()*2.5;
   const box={x0:x-1,x1:x+1,y0:y-.35,y1:y,z0:z-1,z1:z+1,kind:'pad'};
   if(boxes.some(b=>b.x0<box.x1+.6&&b.x1>box.x0-.6&&b.z0<box.z1+.6&&b.z1>box.z0-.6&&b.y0<box.y1+3&&b.y1>box.y0-1))continue;
   if(id==='orb'){const m=mesh(SPH,M.orb,.6,.6,.6,x,y,z);world.add(m);orbs.push({m,p:new V(x,y,z),cd:0})}
@@ -502,7 +508,7 @@ function dropMeteor(){let top=null;for(const b of boxes)if(pos.x>b.x0&&pos.x<b.x
  mets.push({c,t:2.3,disc,ring,inner,rock,r});snd(880,.2,'square',.04,440);setTimeout(()=>snd(880,.2,'square',.04,440),300)}
 function openBeacon(){const b=beacon,c=b.c;b.st=2;b.left=0;b.g.beam.visible=b.g.core.visible=true;b.g.gem.material=M.gold;b.g.ring.material=M.gold;
  const blk=gifts.filter(g=>!g.yel);for(const g of blk){if(!g.got){g.got=1;g.g.visible=false}b.tiles.push(addGift(g.o.x,g.o.y,g.o.z,g.under,1))}
- b.t=Math.round(Math.min(75,30+blk.length*1.5));
+ b.t=Math.round(Math.min(120,30+blk.length*1.5));
  puff(tmp.copy(c).setY(c.y+1),40,'y',10);snd(300,1.2,'sawtooth',.06,1400);snd(600,1,'sine',.05,2400);
  banner('BEACON YANDI!',`Siyah hediyeler sarı olarak geri geldi. ${b.t} saniyede topla, sonra yolun sonundaki ışığa gir (yukarıdan da atlayabilirsin)`)}
 function breakTiles(){const b=beacon;b.st=3;let n=0;
@@ -999,10 +1005,10 @@ function martSp(e){const w=RUN*run.spd;return run.mode==='asiri'?e.sp+(w*1.45-e.
 // ---- yol mayınları (standart ve aşırı)
 const MINM=S(0xff2a12,{emissive:0xff2a12,emissiveIntensity:1});
 function addMines(f){const ex=run.mode==='asiri';if(run.mode==='rahat'||(!ex&&(f%40===0||f%40===15||run.force)))return;
- const rnd=party&&party.seed?mul(party.seed+f*97):Math.random,max=ex?Math.min(30,7+Math.round(f*1.5)):Math.min(14,3+Math.round(f*.7)),c=RD.filter(r=>r.i>1&&r.i<r.k-2&&Math.hypot(r.x-spawn.x,r.z-spawn.z)>11);
- for(let t=0;t<400&&mines.length<max&&c.length;t++){const r=c[rnd()*c.length|0],s=rnd()<.5?-.55:.55,x=r.x-r.dz*s,z=r.z+r.dx*s;if(mines.some(m=>Math.hypot(m.p.x-x,m.p.z-z)<(ex?4:6)))continue;
+ const rnd=party&&party.seed?mul(party.seed+f*97):Math.random,max=ex?Math.min(46,12+f*2):Math.min(24,6+f),c=RD.filter(r=>r.i>0&&r.i<r.k-1&&Math.hypot(r.x-spawn.x,r.z-spawn.z)>9);
+ for(let t=0;t<400&&mines.length<max&&c.length;t++){const r=c[rnd()*c.length|0],s=(rnd()-.5)*(r.w-1.4),x=r.x+(r.c==='x'?s:0),z=r.z+(r.c==='z'?s:0);if(mines.some(m=>Math.hypot(m.p.x-x,m.p.z-z)<(ex?2.6:3.4)))continue;let my=r.y;for(const b of boxes)if(b.kind==='bridge'&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&b.y1<r.y+1&&b.y1>my)my=b.y1;
   const g=new THREE.Group();g.add(mesh(CYL,M.dark,.55,.14,.55,0,.07,0),mesh(CYL,M.rust,.42,.1,.42,0,.17,0),mesh(SPH,MINM,.17,.13,.17,0,.24,0));for(let i=0;i<6;i++){const a=i/6*6.283;g.add(mesh(CONE,M.rust,.06,.2,.06,Math.cos(a)*.47,.2,Math.sin(a)*.47))}
-  g.position.set(x,r.y,z);world.add(g);mines.push({g,p:g.position,on:1})}}
+  g.position.set(x,my,z);world.add(g);mines.push({g,p:g.position,on:1})}}
 function mineUpd(){for(const m of mines){if(!m.on)continue;const d=Math.hypot(pos.x-m.p.x,pos.z-m.p.z),dy=pos.y-H.y-m.p.y;
   if(d<6&&!run.mineTip&&Math.abs(dy)<3){run.mineTip=1;say(run.cls==='kosucu'?'Yol mayını! Yetenekle koşarak üstünden geç: patlar, sana zarar vermez':'Dikkat, yol mayını! Üstünden zıpla ya da yanından geç')}
   if(d<.8&&dy<.45&&dy>-1){m.on=0;m.g.visible=false;puff(m.p,26,'c',12);puff(m.p,16,'w',9);noise(.7,.8,1300,90);snd(110,.5,'sawtooth',.1,32);shakeT=Math.max(shakeT,.4);
