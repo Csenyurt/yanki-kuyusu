@@ -155,6 +155,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
         <li><b>İki canın var.</b> Her canavar 1 can alır, boşluğa düşmek de 1 can. Yankı kalkanı bir darbeyi emer.</li>
         <li><b>Siyah hediyeleri topla.</b> Ekrandaki sayı tamamlanınca yolun sonundaki Beacon kendiliğinden yanar, basman gerekmez.</li>
         <li><b>Beacon yanınca:</b> sarı ışığı gökyüzüne uzanır ve siyah hediyeler, durdukları yerlerde sarı olarak geri gelir. Süre bitince toplanmayanlar kırılır. İstediğin zaman ışığa girip sonraki kata geç.</li>
+        <li><b>Zar:</b> 3. kattan sonra her katın başında bir zar durur. Üstüne yürürsen döner. Sarı hediyeler 2 ya da 3 kat sayılabilir, rastgele 2 ya da 4 canavar gelebilir. Çok şanslıysan Celestial'a ışınlanırsın ya da Eski Saat veya Death Clock gelir. Verdiği her şey sadece o katta sürer. İstemezsen hiç dokunma.</li>
         <li><b>Kat 15 · Death Clock:</b> iskelet kafalı, gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dişlilerden ve yaylardan yapılmış, maskeli bir demir yılan çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir; kovalama sırasında ağı hiç bitmez. Ayarlar'dan eski görünüşüne çevirebilirsin.</li>
         <li><b>Kat 40 · Celestial:</b> çiçeklerden bir dev, türlü türlü lazer yağdırır, her vuruş 1 can alır. Bu katta 6 canın olur. Mor küreler çağırır: 3 saniye sonra patlarken içindeysen 1 can gider. Lazer fışkıran siyah toplar da atar, onlara çarpma. 35. katta seni ziyarete gelir. Siyah hediyeleri toplayınca beacon'ı kapatır. Haritadaki 17 mor kristalin her birinin yanında 10 saniye durup hepsini beyaza çevir.</li>
         <li><b>Kontrol noktası:</b> solda bedava bir sarı eşya seçersin, sağdaki mavi eşyaları sarı hediyelerle satın alırsın.</li>
@@ -303,7 +304,7 @@ function yellMake(){const out=ac.createGain(),pre=ac.createGain(),am=ac.createGa
 function yellSeg(R,t){const [w,d,p0,p1]=YELL[R.i++%YELL.length],e=Math.min(.07,d*.4);for(const o of [R.o1,R.o2]){o.frequency.setTargetAtTime(p0,t,.02);o.frequency.setValueAtTime(p0,t+.1);o.frequency.linearRampToValueAtTime(p1,t+d)}
  R.F.forEach((f,k)=>f.frequency.setTargetAtTime(VOW[w][k],t,e/2));R.lg.gain.setTargetAtTime(w==='r'?.7:.2,t,.02);R.lfo.frequency.setTargetAtTime(w==='r'?24:33,t,.02);return d}
 function roarOff(n){const R=roar;roar=null;const g=R.old?R.out:R.g;g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(0,n,.08);for(const x of R.old?R.N:[R.s])x.stop(n+.7)}
-function roarTick(n){const e=!!SAVE.eski,on=state==='play'&&!!cad&&cad.st==='chase'&&SAVE.sfx>0&&(e||!!roarB);
+function roarTick(n){const e=ESK(),on=state==='play'&&!!cad&&cad.st==='chase'&&SAVE.sfx>0&&(e||!!roarB);
  if(roar&&(!on||!!roar.old!==e))roarOff(n);if(!on)return;
  const d=cad.p.distanceTo(pos),near=clamp(1-(d-3)/40,0,1);
  if(e){if(!roar){roar=yellMake();roar.old=1;roar.t=n+.02}const R=roar;if(R.t<n)R.t=n+.02;while(R.t<n+.3)R.t+=yellSeg(R,R.t);R.out.gain.setTargetAtTime(clamp(1.15-d/45,.45,1)*.42,n,.08);return}
@@ -347,7 +348,7 @@ function addPick(kind,u,x,z,top){const g=new THREE.Group();g.add(mesh(CYL,M.anch
  picks.push({kind,u,g,gem,p:new V(x,top+.9,z),taken:0,deny:0})}
 function addMart(i){const g=new THREE.Group(),top=mesh(CONE,M.mart,.3,.35,.3,0,.45,0);top.rotation.y=.4;
  g.add(mesh(SPH,M.mart,.62,.45,.62),top,mesh(SPH,M.dark,.06,.08,.04,-.17,.08,.57),mesh(SPH,M.dark,.06,.08,.04,.17,.08,.57),mesh(SPH,M.blush,.08,.04,.03,-.3,-.02,.52),mesh(SPH,M.blush,.08,.04,.03,.3,-.02,.52));
- world.add(g);ents.push({t:'mart',g,p:new V(spawn.x+(i-1)*2.5,spawn.y+1,spawn.z-9-i*2),sp:1.6+run.floor*.06,wake:time+2.5,ph:Math.random()*6,alive:1})}
+ world.add(g);ents.push({t:'mart',g,p:new V(spawn.x+(i-1)*2.5,spawn.y+1,spawn.z-9-i*2),sp:1.6+run.floor*.06,wake:time+2.5,ph:Math.random()*6,alive:1,n:1,s:1})}
 function addGong(b){const g=new THREE.Group(),inn=new THREE.Group();g.add(inn);world.add(g);
  const bell=new THREE.Mesh(BELL,M.bronze);inn.add(bell,mesh(SPH,M.bronze,.18,.18,.18,0,.55,0),mesh(SPH,M.dark,.16,.16,.16,0,-.58,0));
  inn.add(mesh(BOX,M.dark,.1,.16,.05,-.17,.1,.56),mesh(BOX,M.dark,.1,.16,.05,.17,.1,.56),mesh(BOX,M.dark,.3,.06,.05,0,-.16,.62));
@@ -380,11 +381,12 @@ function pillars(b){column(b.x0+.45,b.z0+.45,b.y0);column(b.x1-.45,b.z1-.45,b.y0
 function arch(a,dx,dz){const cx=(a.x0+a.x1)/2,cz=(a.z0+a.z1)/2,px=-dz,pz=dx;for(const s of [-1,1])column(cx+px*s*2.6,cz+pz*s*2.6,a.y1,.6);
  const bar=mesh(BOX,M.stone,5.8,.5,.5,cx,a.y1-.25,cz);bar.rotation.y=Math.atan2(-dx,-dz);bar.userData.box={kind:'bar'};targets.push(bar);world.add(bar)}
 function build(f){
- if(world){scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isPoints){o.geometry.dispose();o.material.dispose()}})}IP=[];IC=[];world=new THREE.Group();scene.add(world);boxes=[];targets=[];gifts=[];ents=[];picks=[];pads=[];orbs=[];mets=[];shd=null;kol=null;cel=null;cad=null;inOrb=null;got=0;celE.classList.remove('show');
+ if(world){scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isPoints){o.geometry.dispose();o.material.dispose()}})}IP=[];IC=[];world=new THREE.Group();scene.add(world);boxes=[];targets=[];gifts=[];ents=[];picks=[];pads=[];orbs=[];mets=[];shd=null;kol=null;cel=null;cad=null;dice=null;inOrb=null;got=0;celE.classList.remove('show');
  const rnd=party&&party.seed?mul(party.seed+f*7919):Math.random,centers=[];
  let cur=addPlat(0,0,0,9,1.4,9,'start');pillars(cur);spawn.set(0,cur.y1+H.y+.02,-1.6);
  // kontrol noktası: ışık sütunu
  const br=mesh(TOR,M.gold,.9,.9,.3,0,.06,-3.4);br.rotation.x=Math.PI/2;world.add(br);
+ if(run&&f>3&&f%40!==0&&f%40!==15&&!run.force)addDice(3.3,cur.y1,3.7);
  if(f>1){const pool=UPS.filter(u=>(run.taken[u.id]||0)<u.max&&(!u.cls||u.cls===run.cls||u.cls2===run.cls)&&(u.id!=='heal'||run.hp<run.maxHp));
   for(let i=0;i<3&&pool.length;i++)addPick('y',pool.splice(rnd()*pool.length|0,1)[0],3.4,-2.6+i*2.2,cur.y1)}
  if(f>1){const pool=BLUE.filter(u=>(u.id==='shoe'?(run.blue.shoe||0)<5:!run.blue[u.id])&&!(u.id==='air'&&run.blue.air3)&&!(u.id==='belt'&&run.blue.ubelt)&&(!u.cls||u.cls===run.cls||u.cls2===run.cls)&&(!u.party||party));
@@ -651,7 +653,7 @@ function zemMove(c,dt,amp){const q=Math.sin(c.g.rotation.y),w=Math.cos(c.g.rotat
 function cadArm(sx,sy){const a=new THREE.Group(),e=new THREE.Group();a.position.set(sx*1.5,sy*.8,0);a.scale.x=sx;e.position.x=1.5;a.add(turn(mesh(CYL,CM.b,.2,1.5,.2,.75,0,0),0,0,Math.PI/2),mesh(SPH,CM.g,.3,.3,.3,1.5,0,0),e);
  e.add(turn(mesh(CYL,CM.b,.16,1.5,.16,.75,0,0),0,0,Math.PI/2),mesh(SPH,CM.d,.36,.36,.36,1.6,0,0));for(const k of[-1,0,1])e.add(turn(mesh(CONE,CM.g,.12,.6,.12,2,k*.26,0),0,0,-Math.PI/2+k*.35));return{a,e,sx,sy}}
 // 15. kat canavarının eski görünüşü (Ayarlar'dan seçilir)
-const CN=()=>SAVE.eski?'Eski Saat':'Death Clock';
+const ESK=()=>cad&&cad.look!==undefined?!!cad.look:!!SAVE.eski,CN=()=>ESK()?'Eski Saat':'Death Clock';
 function makeOld(){const clk=new THREE.Group(),ball=new THREE.Group(),q=Math.PI/2;
  clk.add(turn(mesh(CYL,CM.g,2.1,.7,2.1),q),turn(mesh(CYL,CM.f,1.85,.06,1.85,0,0,.37),q),mesh(TOR,CM.d,2.05,2.05,.9),turn(mesh(CYL,CM.k,.16,.2,.16,0,0,.5),q));
  for(let i=0;i<12;i++){const a=i/12*Math.PI*2,l=i%3?.22:.42;clk.add(turn(mesh(BOX,CM.k,i%3?.07:.13,l,.05,Math.sin(a)*(1.65-l/2),Math.cos(a)*(1.65-l/2),.42),0,0,-a))}
@@ -663,7 +665,7 @@ function makeOld(){const clk=new THREE.Group(),ball=new THREE.Group(),q=Math.PI/
  ball.add(mesh(EYES,CM.d,1.8,1.8,1.8),turn(mesh(TOR,CM.g,1.3,1.3,.4,0,0,.95)),eye,lid,turn(mesh(BOX,CM.f,.13,1.3,.06,-.45,2.1,0),0,0,.5),turn(mesh(BOX,CM.f,.1,1,.06,.5,2,0),0,0,-.6));
  const arms=[[1,1],[1,-1],[-1,1],[-1,-1]].map(v=>cadArm(...v));for(const a of arms)ball.add(a.a);
  return{clk,ball,hands,blur,iris,lid,arms}}
-function cadLook(c){const e=!!SAVE.eski,b=!!c.boom;c.clk.visible=!b&&!e;c.old.clk.visible=!b&&e;c.ball.visible=c.body.grp.visible=b&&!e;c.old.ball.visible=b&&e}
+function cadLook(c){const e=c.look!==undefined?!!c.look:!!SAVE.eski,b=!!c.boom;c.clk.visible=!b&&!e;c.old.clk.visible=!b&&e;c.ball.visible=c.body.grp.visible=b&&!e;c.old.ball.visible=b&&e}
 function oldAnim(c,held){const O=c.old;O.clk.position.copy(c.clk.position);O.clk.scale.copy(c.clk.scale);O.hands.forEach((h,i)=>{h.rotation.z=c.hands[i].rotation.z});O.blur.visible=c.blur.visible;if(!c.boom)return;
  O.ball.scale.copy(c.ball.scale);O.ball.position.copy(c.ball.position);for(const [i,a] of O.arms.entries()){const w=held?.15:1;a.a.rotation.z=a.sx*(a.sy*.45+Math.sin(time*9+i*1.7)*.25*w);a.a.rotation.y=-.35*a.sx;a.e.rotation.y=-1.05+Math.sin(time*11+i*2.1)*.4*w}
  O.lid.visible=c.st==='done'||(time%3.1)<.1;O.iris.position.x=Math.sin(time*2.3)*.12;O.iris.position.y=Math.sin(time*1.7)*.1;O.iris.scale.setScalar(held?.7:1)}
@@ -731,11 +733,34 @@ function cadUpdate(dt,frz){const c=cad;c.tt+=dt;
  {const z=c.zem,D=c.p.distanceTo(pos),want=held?.12:D<16?1:.18;c.open+=(want-c.open)*Math.min(1,dt*(want>c.open?7:3));const jit=held?Math.sin(time*37)*.03:Math.sin(time*23)*.05*c.open;z.doors[0].rotation.y=-(c.open*1.05+jit);z.doors[1].rotation.y=c.open*1.05+jit;
   z.g1.rotation.z+=dt*(held?2:13);z.g2.rotation.z-=dt*(held?2:16);z.halo.rotation.z=Math.round(Math.sin(time*1.9)*5)*.07;const u=1+Math.sin(time*9)*.12;z.core.scale.set(.62*u,1.05*u,.35);
   c.ball.rotation.x=-Math.atan2(pos.y-c.p.y,Math.max(.5,Math.hypot(pos.x-c.p.x,pos.z-c.p.z)))*.8;c.ball.rotation.z=Math.sin(time*3.1)*.22;
-  zemMove(c,dt,held?.5:.32);oldAnim(c,held);if(!SAVE.eski&&Math.random()<dt*22)puff(c.body.seg[Math.random()*17|0].d,1,Math.random()<.35?'c':'k',2)}
+  zemMove(c,dt,held?.5:.32);oldAnim(c,held);if(!ESK()&&Math.random()<dt*22)puff(c.body.seg[Math.random()*17|0].d,1,Math.random()<.35?'c':'k',2)}
  if(frz)return;
  const L=tmp.copy(pos).sub(c.p).length();c.tk-=dt;if(c.tk<=0){c.tk=clamp(L*.03,.18,.8);snd(c.tik?196:147,.1,'square',.05);c.tik=!c.tik}
  if(!held){const sp=Math.max(19,RUN*run.spd*2)*(L>40?1.7:1);tmp.multiplyScalar(sp/Math.max(L,.1)).sub(c.v);c.v.addScaledVector(tmp,Math.min(1,dt*3.2));c.p.addScaledVector(c.v,dt);
   if(L<2.3&&inv<=0&&dashT<=0){hurt(false,c.p);c.stun=2.2;c.v.set(0,0,0)}}}
+// ---- Zar (3. kattan sonra): bir kere çevrilir, verdiği her şey o kat boyunca sürer
+let dice=null;const DPIP=[[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]];
+const DMAT=(()=>{const f=n=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=n===6;x.fillStyle=g?'#ffd75e':'#f3ead6';x.fillRect(0,0,128,128);x.strokeStyle=g?'#a8690a':'#ff7a59';x.lineWidth=9;x.strokeRect(5,5,118,118);x.fillStyle=g?'#5b21b6':'#14211f';for(const [a,b] of DPIP[n]){x.beginPath();x.arc(64+a*31,64+b*31,12,0,7);x.fill()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:t,roughness:.35,emissive:g?0x4a3000:0x1c1a16})};return [3,4,6,1,2,5].map(f)})();
+const DUP={1:[Math.PI,0,0],2:[-Math.PI/2,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2],5:[Math.PI/2,0,0],6:[0,0,0]};
+const DRES=[{k:'x2',w:27,f:5,n:'2 KATI SARI HEDİYE!',d:'Bu katta her sarı hediye 2 sayılır'},{k:'x3',w:20,f:3,n:'3 KATI SARI HEDİYE!',d:'Bu katta her sarı hediye 3 sayılır'},{k:'m2',w:25,f:2,n:'2 CANAVAR GELDİ!',d:''},{k:'m4',w:18,f:4,n:'4 CANAVAR GELDİ!',d:''},{k:'cel',w:4,f:6,n:'ÇOK ŞANSLISIN!',d:'Celestial\'a ışınlanıyorsun…'},{k:'eski',w:3,f:6,n:'ÇOK ŞANSLISIN!',d:'Eski Saat geldi! 6 müzik aletini topla'},{k:'death',w:3,f:6,n:'ÇOK ŞANSLISIN!',d:'Death Clock geldi! 6 müzik aletini topla'}];
+function addDice(x,y,z,luck){const g=new THREE.Group(),m=new THREE.Mesh(BOX,DMAT),b=mesh(CYL,CM.ray,.5,14,.5,0,7,0);m.position.y=1.15;g.add(m,b,turn(mesh(NRING,M.gold,1.1,1.1,1.1,0,.06,0),Math.PI/2));g.position.set(x,y,z);world.add(g);dice={g,m,b,p:g.position,st:0,t:0,luck,r:null,tk:0}}
+function diceRoll(d){const L=d.luck?DRES.filter(r=>r.f===6):DRES;let q=Math.random()*L.reduce((a,r)=>a+r.w,0);d.r=L[L.length-1];for(const r of L){q-=r.w;if(q<0){d.r=r;break}}d.st=1;d.t=1.7;d.tk=0;d.b.visible=false;snd(420,.15,'triangle',.06,840);banner('Zar dönüyor…','Bakalım ne çıkacak')}
+// sadece bu kata ek canavar (kalıcı listeye girmez)
+function diceMon(n){const got=[];for(let i=0;i<n;i++){const c=['mart','gong'];if(!kol)c.push('kol');if(!shd)c.push('shd');if(!metOn)c.push('met');let id=c[Math.random()*c.length|0];
+  if(id==='gong'){const cand=boxes.filter(b=>b.kind==='plat'&&b.x1-b.x0>=3&&b.z1-b.z0>=3&&!ents.some(e=>e.t==='gong'&&Math.abs(e.home.x-(b.x0+b.x1)/2)<.5&&Math.abs(e.home.z-(b.z0+b.z1)/2)<.5));if(cand.length)addGong(cand[Math.random()*cand.length|0]);else id='mart'}
+  if(id==='mart'){addMart(i);const e=ents[ents.length-1],a=Math.random()*6.28;e.p.set(pos.x+Math.cos(a)*16,pos.y+3,pos.z+Math.sin(a)*16)}if(id==='kol')makeKol();if(id==='shd')addShadow();if(id==='met'){metOn=1;metT=4}got.push(MON.find(m=>m.id===id).n)}
+ const u=[...new Set(got)];return u.map(x=>{const k=got.filter(y=>y===x).length;return x+(k>1?' x'+k:'')}).join(', ')}
+function diceApply(d){const r=d.r;let t=r.d;if(r.k==='x2')run.mul=2;else if(r.k==='x3')run.mul=3;else if(r.k==='m2'||r.k==='m4')t=diceMon(r.k==='m2'?2:4)+' · sadece bu katta';else if(r.k!=='cel'){makeCad();cad.look=r.k==='eski'?1:0;cadLook(cad)}
+ const good=r.f!==2&&r.f!==4;banner(r.n,t,3800);if(r.f===6){msg.classList.add('pur');[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>snd(f,.3,'triangle',.07),i*110));puff(d.p,40,'y',12)}else if(good){snd(660,.15,'square',.05,1320);setTimeout(()=>snd(990,.25,'square',.05,1980),130);puff(d.p,26,'y',9)}else{snd(160,.6,'sawtooth',.08,60);puff(d.p,26,'k',9);shakeT=.3}}
+function diceUpd(dt){const d=dice;d.t-=dt;
+ if(d.st===0){if(Math.hypot(pos.x-d.p.x,pos.z-d.p.z)<1.25&&Math.abs(pos.y-H.y-d.p.y)<1.6)diceRoll(d)}
+ else if(d.st===1){d.tk-=dt;if(d.tk<=0){d.tk=.07+(1.7-d.t)*.09;snd(700+Math.random()*500,.03,'square',.03)}if(d.t<=0){d.st=2;d.t=d.r.k==='cel'?2:3.2;diceApply(d)}}
+ else if(d.st===2&&d.t<=0){if(d.r.k==='cel'){run.force='cel';puff(pos,30,'v',9);startFloor();return true}world.remove(d.g);puff(d.p,10,'w',4);dice=null}
+ return false}
+function diceAnim(dt){const d=dice;if(d.st===0){d.m.rotation.x+=dt*.8;d.m.rotation.y+=dt*1.1;d.m.position.y=1.25+Math.sin(time*2.4)*.12;d.m.scale.setScalar(1)}
+ else if(d.st===1){const k=1-d.t/1.7;d.m.position.y=1.1+Math.sin(k*Math.PI)*2.6;const w=Math.max(0,1-k)*26;d.m.rotation.x+=dt*w;d.m.rotation.y+=dt*w*.7;d.m.rotation.z+=dt*w*.5;d.m.scale.setScalar(1.15)}
+ else{const u=DUP[d.r.f];QE.set(u[0],u[1],u[2]);QT.setFromEuler(QE);tmp.copy(cam.position).sub(d.p);QY.setFromAxisAngle(UP,Math.atan2(tmp.x,tmp.z));tmp.set(Math.cos(Math.atan2(tmp.x,tmp.z)),0,-Math.sin(Math.atan2(tmp.x,tmp.z)));QX.setFromAxisAngle(tmp,.95);d.m.quaternion.slerp(QX.multiply(QY).multiply(QT),Math.min(1,dt*14));d.m.position.y+=(1.5-d.m.position.y)*Math.min(1,dt*8);d.m.scale.setScalar(1.35)}}
+const QE=new THREE.Euler(),QT=new THREE.Quaternion(),QY=new THREE.Quaternion(),QX=new THREE.Quaternion();
 function update(dt){
  godT-=dt;
  abAuto();
@@ -812,6 +837,7 @@ function update(dt){
  if(kol&&!frz){updKol(dt);if(state!=='play')return}
  if(cel){celUpdate(dt);if(state!=='play')return}
  if(cad){cadUpdate(dt,frz);if(state!=='play')return}
+ if(dice&&diceUpd(dt))return;
  if(!frz)for(const e of ents){if(!e.alive)continue;
   if(e.t==='gong'){e.cd-=dt;const d=tmp.copy(pos).sub(e.p),L=d.length();
    if(e.warn>0){const w0=e.warn;e.warn-=dt;e.p.lerp(e.home,Math.min(1,dt*1.5));if(Math.ceil(e.warn)<Math.ceil(w0)&&e.warn>0)snd(180+Math.ceil(e.warn)*60,.25,'square',.05,120);
@@ -823,12 +849,13 @@ function update(dt){
       if(e.rings>=4){e.warn=3;snd(140,1.2,'sawtooth',.05,90);banner('Gong sinirleniyor!','3 saniye içinde ondan uzaklaş')}}
      else{d.y=0;d.normalize();vel.x=d.x*7;vel.z=d.z*7;e.cd=.3;snd(392,.5,'sine',.05)}}}
    continue}
-  if(e.t==='mart'){const d=tmp.copy(pos).sub(e.p),L=d.length();if(time>e.wake&&L>.1)e.p.addScaledVector(d,Math.min(L,e.sp*dt)/L);
-   if(L<1.15){hurt(false,e.p);if(state!=='play')return}}}
+  if(e.t==='mart'){for(const f of ents)if(f!==e&&f.t==='mart'&&f.alive&&f.n<=e.n&&e.p.distanceTo(f.p)<.62*(e.s+f.s)){f.alive=0;f.g.visible=false;e.n+=f.n;e.p.lerp(f.p,f.n/e.n);puff(e.p,26,'b',8);snd(240,.35,'sine',.08,90);snd(620,.2,'triangle',.05,310);if(time-tStart>1)say('Martlar birleşti: daha büyük Mart!')}
+   e.s+=(Math.min(3.2,1+.4*(e.n-1))-e.s)*Math.min(1,dt*5);const d=tmp.copy(pos).sub(e.p),L=d.length();if(time>e.wake&&L>.1)e.p.addScaledVector(d,Math.min(L,e.sp*dt)/L);
+   if(L<.53+.62*e.s){hurt(false,e.p);if(state!=='play')return}}}
  for(const g of gifts){if(g.got)continue;const d=g.p.distanceTo(pos);
   if(g.pull)g.p.lerp(pos,Math.min(1,dt*7));else if(run.mag&&d<run.mag)g.p.lerp(pos,Math.min(1,dt*5));
   if(d<1.15){g.got=1;g.g.visible=false;
-   if(g.yel){run.gold++;addPts(5);puff(g.p,14,'y',6);snd(1100+run.gold*15,.09,'square',.04,2200)}
+   if(g.yel){run.gold+=run.mul;addPts(5);puff(g.p,14,'y',6);snd(1100+run.gold*15,.09,'square',.04,2200)}
    else{got++;run.total++;addPts(10);puff(g.p,14,'k',6);snd(520+got*30,.09,'square',.04,1100);
     if(got===need&&beacon.st===0){beacon.st=1;snd(440,.3,'triangle',.06,880)}}}}
  nearPick=null;let nd=2.6;
@@ -852,9 +879,9 @@ function mouseToggle(){if(state!=='play'||touchMode)return;if(freeM){mx=my=null;
 function lock(){freeM=freeDrag=false;if(lockFail>2)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{lockFail++})}catch(e){lockFail++}}
 function unlock(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
 function show(h){ov.innerHTML=h;ov.hidden=false;const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
-function mkRun(){const c=SAVE.cls;return{floor:1,cls:c,maxHp:2,hp:2,air:0,dashMul:1,spd:1,mag:0,shieldMax:0,shield:0,range:26,reel:1,fluidMax:c==='planor'?120:100,fluid:100,total:0,gold:0,kills:0,pts:0,taken:{},blue:{},cd:{q:0,g:0,c:0},mon:null,mons:{}}}
+function mkRun(){const c=SAVE.cls;return{floor:1,cls:c,maxHp:2,hp:2,air:0,dashMul:1,spd:1,mag:0,shieldMax:0,shield:0,range:26,reel:1,fluidMax:c==='planor'?120:100,fluid:100,total:0,gold:0,kills:0,pts:0,taken:{},blue:{},cd:{q:0,g:0,c:0},mon:null,mons:{},mul:1,force:null}}
 function newRun(){run=mkRun();abOn=false;updTouch();startFloor()}
-function startFloor(){build(run.floor);pos.copy(spawn);safe.copy(spawn);vel.set(0,0,0);gr=cl=gnd=prevG=null;dashT=diveT=0;inv=0;run.shield=run.shieldMax;run.fluid=run.fluidMax;run.mon=null;metOn=0;run.lastUsed=0;godT=0;tStart=time;yaw=Math.PI;pitch=.35;if(run.oldMax){run.maxHp=run.oldMax;run.hp=Math.min(run.hp,run.maxHp);run.oldMax=0}if(run.floor%40===0){run.oldMax=run.maxHp;run.maxHp=Math.max(6,run.maxHp);run.hp=run.maxHp;celStart()}else if(run.floor%40===15)cadStart();else monScreen()}
+function startFloor(){const fc=run.force;build(run.floor);run.force=null;run.mul=1;pos.copy(spawn);safe.copy(spawn);vel.set(0,0,0);gr=cl=gnd=prevG=null;dashT=diveT=0;inv=0;run.shield=run.shieldMax;run.fluid=run.fluidMax;run.mon=null;metOn=0;run.lastUsed=0;godT=0;tStart=time;yaw=Math.PI;pitch=.35;if(run.oldMax){run.maxHp=run.oldMax;run.hp=Math.min(run.hp,run.maxHp);run.oldMax=0}if(run.floor%40===0||fc==='cel'){run.oldMax=run.maxHp;run.maxHp=Math.max(6,run.maxHp);run.hp=run.maxHp;celStart()}else if(run.floor%40===15)cadStart();else monScreen()}
 function monScreen(re){state='mon';unlock();const old=offers.map(m=>m.id).sort().join();
  for(let k=0;k<20;k++){offers=[...MON].sort(()=>Math.random()-.5).slice(0,3);if(!re||offers.map(m=>m.id).sort().join()!==old)break}
  show(`<div class="card"><h2>Kat ${run.floor}: canavarını seç</h2><p>${monList().length?`Seninle gelenler: <span class="stat">${monList().join(', ')}</span>. Yanlarına hangisi eklensin?`:'Seninle birlikte hangi canavar olsun? Seçtiğin, sonraki katlarda da seninle gelir.'} (1, 2, 3) Beğenmezsen Yeniden'e bas (R).</p><div class="ups">${offers.map((m,i)=>`<button data-mon="${i}"><b>${i+1}${monLv(m.id)?` · zaten var, x${monLv(m.id)+1} olur ve güçlenir`:''}</b>${m.n}<small>${m.d}</small></button>`).join('')}</div><div class="row" style="margin-top:12px"><button data-act="reroll">Yeniden</button><button class="alt" data-act="lobby">Lobi</button></div></div>`)}
@@ -873,7 +900,7 @@ function adminScreen(){if(state!=='admin'){prevSt=state;if(state==='play')unlock
  const T=(k,n)=>`<button data-adm="${k}" aria-pressed="${!!admin[k]}">${n}</button>`,A=(k,n,need)=>`<button data-adm="${k}"${need&&!inRun?' disabled':''}>${n}</button>`;
  show(`<div class="card"><h2>Admin paneli</h2><p>${admNote||(inRun?'Oyun duraklatıldı. Kapatınca devam eder.':'Oyun içi seçenekler, oyun sırasında açınca çalışır.')}</p>
  <h4>Oyuncu</h4><div class="adm">${T('god','Ölümsüzlük')}${T('fly','Uçma modu')}${T('inf','Sonsuz yetenek')}${T('freeze','Canavarları dondur')}<button data-adm="spd">Hız: ${admin.spd}x</button><button data-adm="jump">Zıplama: ${admin.jump}x</button></div>
- <h4>Bu oyun</h4><div class="adm">${A('heal','Canları doldur',1)}${A('life','+1 en fazla can',1)}${A('shield','+1 kalkan',1)}${A('gold','+20 sarı hediye',1)}${A('blue','Tüm mavi eşyalar',1)}${A('beacon','Beacon\'ı yak',1)}${A('clear','Canavarları kaldır',1)}${A('next','Sonraki kat',1)}${A('skip5','5 kat atla',1)}${A('cad','Death Clock (kat 15)',1)}${A('cel','Celestial (kat 40)',1)}${A('visit','Celestial ziyareti (kat 35)',1)}${A('cryst','Tüm kristalleri beyaz yap',1)}</div>
+ <h4>Bu oyun</h4><div class="adm">${A('heal','Canları doldur',1)}${A('life','+1 en fazla can',1)}${A('shield','+1 kalkan',1)}${A('gold','+20 sarı hediye',1)}${A('blue','Tüm mavi eşyalar',1)}${A('beacon','Beacon\'ı yak',1)}${A('clear','Canavarları kaldır',1)}${A('next','Sonraki kat',1)}${A('skip5','5 kat atla',1)}${A('zar','Zar getir',1)}${A('zarl','Şanslı zar getir',1)}${A('cad','Death Clock (kat 15)',1)}${A('cel','Celestial (kat 40)',1)}${A('visit','Celestial ziyareti (kat 35)',1)}${A('cryst','Tüm kristalleri beyaz yap',1)}</div>
  <h4>Hesap</h4><div class="adm">${A('pts','+1000 puan')}${A('unlock','Bütün sınıfları aç')}${A('reset',resetArm?'Emin misin? Tekrar bas':'Kayıtları sıfırla')}</div>
  <div class="row"><button data-act="admclose">Kapat</button></div></div>`);admNote=''}
 function admClose(){resetArm=0;if(prevSt==='play'||prevSt==='pause')resume();else titleScreen()}
@@ -891,6 +918,7 @@ function admAct(k){const inRun=!!run&&(prevSt==='play'||prevSt==='pause');if(k!=
   else if(k==='beacon'){got=Math.max(got,need);if(beacon.st===0)beacon.st=1}
   else if(k==='clear'){for(const e of ents){e.alive=0;e.g.visible=false}for(const m of mets)if(!m.done){m.done=1;for(const o of [m.disc,m.ring,m.inner,m.rock])world.remove(o)}
    if(shd){shd.g.visible=false;shd=null}if(kol){kol.g.visible=false;kol=null}cadClear();if(cel){celWipe(cel);cel.g.visible=false;for(const k of cel.cry)k.g.visible=false;cel=null;celE.classList.remove('show');if(beacon.st===4){beacon.st=1;beacon.g.beam.material=M.beam}}run.mon=null;metOn=0;admNote='Bu kattaki canavarlar kaldırıldı.'}
+  else if(k==='zar'||k==='zarl'){if(cel||cad)admNote='Boss varken zar getirilemez.';else{if(dice)world.remove(dice.g);const q=boxes.filter(b=>pos.x>b.x0&&pos.x<b.x1&&pos.z>b.z0&&pos.z<b.z1&&b.y1<=pos.y).sort((a,b)=>b.y1-a.y1)[0];const y=q?q.y1:pos.y-H.y;addDice(q?clamp(pos.x-Math.sin(yaw)*2.6,q.x0+.3,q.x1-.3):pos.x,y,q?clamp(pos.z-Math.cos(yaw)*2.6,q.z0+.3,q.z1-.3):pos.z+2,k==='zarl');admNote='Zar yanına geldi. Paneli kapat ve üstüne yürü.'}}
   else if(k==='next'||k==='skip5'||k==='cad'||k==='cel'||k==='visit'){if(k==='cad')run.floor=14;if(k==='skip5')run.floor+=4;if(k==='cel')run.floor=39;if(k==='visit')run.floor=34;state='play';ov.hidden=true;floorDone();return}
   if(!admNote)admNote='Tamam.'}
  adminScreen()}
@@ -967,7 +995,7 @@ function die(why){if(party&&state==='play'&&others().some(pAlive)){spectate();re
  state='dead';run.hp=0;unlock();gr=cl=null;puff(pos,40,'w',9);snd(220,.6,'sawtooth',.06,40);SAVE.best=Math.max(SAVE.best,run.floor);save();
  setTimeout(()=>show(`<div class="card"><h2>${why}</h2><p>Kat <span class="stat">${run.floor}</span> · <span class="stat">${run.total}</span> hediye · <span class="stat">${run.kills}</span> canavar<br>Bu oyunda <span class="stat">${run.pts}</span> puan kazandın · toplam puan <span class="stat">${SAVE.pts}</span></p><div class="row"><button data-act="go">Yeniden dene</button><button class="alt" data-act="shop">Market</button><button class="alt" data-act="lobby">Lobi</button></div></div>`),600)}
 function pause(){if(state!=='play')return;state='pause';unlock();pauseScreen()}
-function setScreen(){show(`<div class="card"><h2>Ayarlar</h2><div class="ups set"><button data-set="tog" aria-pressed="${!!SAVE.tog}">Yetenek aç / kapa<small>Açık: yeteneğe bir kere basınca açılır, bir daha basınca kapanır. Kapalı: düğmeyi basılı tutarsın.</small><b>${SAVE.tog?'Açık':'Kapalı'} · değiştirmek için bas</b></button><button data-set="assist" aria-pressed="${!!SAVE.assist}">Nişan yardımı<small>Kapalı: ağ tam halkanın gösterdiği yere gider. Açık: ağ yakındaki taşa ve pede yönelir.</small><b>${SAVE.assist?'Açık':'Kapalı'} · değiştirmek için bas</b></button><button data-set="eski" aria-pressed="${!!SAVE.eski}">15. kat canavarı<small>Death Clock: iskelet saat ve maskeli demir yılan. Eski Saat: gri saat ve dört kollu, kocaman gözlü top, eski bağırmasıyla.</small><b>${CN()} · değiştirmek için bas</b></button>${[['sfx','Ses efektleri','Adım, zıplama, ağ, hediye ve canavar sesleri.'],['mus','Müzik','Arka planda çalan müzik. Kovalanınca hızlanır.']].map(([k,n,d])=>`<button data-set="${k}" aria-pressed="${SAVE[k]>0&&!muted}">${n}<small>${d}</small><b>${muted?'M tuşuyla susturulmuş · sesi açmak için bas':['Kapalı','Kısık','Açık'][SAVE[k]]+' · değiştirmek için bas'}</b></button>`).join('')}</div><div class="row" style="margin-top:14px"><button class="alt" data-act="setclose">Geri</button></div></div>`)}
+function setScreen(){show(`<div class="card"><h2>Ayarlar</h2><div class="ups set"><button data-set="tog" aria-pressed="${!!SAVE.tog}">Yetenek aç / kapa<small>Açık: yeteneğe bir kere basınca açılır, bir daha basınca kapanır. Kapalı: düğmeyi basılı tutarsın.</small><b>${SAVE.tog?'Açık':'Kapalı'} · değiştirmek için bas</b></button><button data-set="assist" aria-pressed="${!!SAVE.assist}">Nişan yardımı<small>Kapalı: ağ tam halkanın gösterdiği yere gider. Açık: ağ yakındaki taşa ve pede yönelir.</small><b>${SAVE.assist?'Açık':'Kapalı'} · değiştirmek için bas</b></button><button data-set="eski" aria-pressed="${!!SAVE.eski}">15. kat canavarı<small>Death Clock: iskelet saat ve maskeli demir yılan. Eski Saat: gri saat ve dört kollu, kocaman gözlü top, eski bağırmasıyla.</small><b>${SAVE.eski?'Eski Saat':'Death Clock'} · değiştirmek için bas</b></button>${[['sfx','Ses efektleri','Adım, zıplama, ağ, hediye ve canavar sesleri.'],['mus','Müzik','Arka planda çalan müzik. Kovalanınca hızlanır.']].map(([k,n,d])=>`<button data-set="${k}" aria-pressed="${SAVE[k]>0&&!muted}">${n}<small>${d}</small><b>${muted?'M tuşuyla susturulmuş · sesi açmak için bas':['Kapalı','Kısık','Açık'][SAVE[k]]+' · değiştirmek için bas'}</b></button>`).join('')}</div><div class="row" style="margin-top:14px"><button class="alt" data-act="setclose">Geri</button></div></div>`)}
 function pauseScreen(){show(`<div class="card"><h2>Duraklatıldı</h2><div class="row"><button data-act="resume">Devam et</button><button class="alt" data-act="fs">${fsOn?'Tam ekrandan çık':'Tam ekran'}</button><button class="alt" data-act="settings">Ayarlar</button><button class="alt" data-act="admin">Admin</button><button class="alt" data-act="lobby">Lobi</button></div></div>`)}
 // tam ekran: tarayıcı izin vermezse oyun sayfanın tamamını kaplar
 let fsOn=false;const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -1004,7 +1032,7 @@ function animate(dt){
  if(gr){gr.t+=dt;const k=Math.min(1,gr.t/.09);shooter.lookAt(gr.p);shooter.getWorldPosition(tmp);tmp2.copy(gr.p).sub(tmp).multiplyScalar(k);const L=Math.max(.01,tmp2.length());rope.visible=true;rope.position.copy(tmp).addScaledVector(tmp2,.5);rope.scale.set(1+(1-k)*.6,L,1+(1-k)*.6);rope.quaternion.setFromUnitVectors(UP,tmp2.normalize());
   splat.visible=k>=1;if(k>=1){splat.position.copy(gr.p);splat.scale.setScalar(.22+.08*Math.max(0,1-(gr.t-.09)*6))}}
  else{rope.visible=false;splat.visible=false;shooter.rotation.set(0,0,0)}
- {const on=run&&cad&&!SAVE.eski&&cad.st==='chase'&&state!=='title'&&state!=='party',k=Math.min(1,dt*1.8),near=on&&state==='play'?clamp(1-(cad.p.distanceTo(pos)-4)/26,0,1):0;scene.background.lerp(on?DREAD:SKY,k);scene.fog.color.copy(scene.background);scene.fog.density+=((on?.021:.017)-scene.fog.density)*k;drdE.style.opacity=near?(near*(.55+.2*Math.sin(time*5))).toFixed(2):0;if(on&&near>.6&&shakeT<.12)shakeT=.12}
+ {const on=run&&cad&&!ESK()&&cad.st==='chase'&&state!=='title'&&state!=='party',k=Math.min(1,dt*1.8),near=on&&state==='play'?clamp(1-(cad.p.distanceTo(pos)-4)/26,0,1):0;scene.background.lerp(on?DREAD:SKY,k);scene.fog.color.copy(scene.background);scene.fog.density+=((on?.021:.017)-scene.fog.density)*k;drdE.style.opacity=near?(near*(.55+.2*Math.sin(time*5))).toFixed(2):0;if(on&&near>.6&&shakeT<.12)shakeT=.12}
  aim=null;const web=state==='play'&&run.cls==='agci';
  if(web&&!gr){cam.updateMatrixWorld();if(freeM&&mx!==null)AIMV.set(mx*2-1,1-my*2);else AIMV.copy(CEN);ray.setFromCamera(AIMV,cam);ray.near=Math.max(0,tmp.copy(pos).sub(cam.position).dot(ray.ray.direction));const h=ray.intersectObjects(targets,false)[0];let rh=null;
   if(h&&h.point.distanceTo(pos)<=run.range){const bx=h.object.userData.box||h.object.userData.boxes[h.instanceId];rh={point:h.point,box:bx,under:bx.kind!=='bar'&&!!h.face&&h.face.normal.y<-.5}}
@@ -1022,19 +1050,20 @@ function animate(dt){
  for(const k of picks){if(k.taken)continue;k.gem.rotation.y+=dt*2;k.gem.position.y=1.05+Math.sin(time*3+k.p.x)*.1}
  for(const o of orbs)o.m.scale.setScalar((o===inOrb?1.3:.6)+Math.sin(time*4)*.05);
  for(const m of mets)if(!m.done){m.disc.material.opacity=.18+.12*Math.sin(time*18);if(Math.random()<.6)puff(m.rock.position,1,'c',2)}
+ if(dice)diceAnim(dt);
  if(shd){shd.g.visible=!!shd.on;if(shd.on){shd.g.position.copy(shd.p);tmp.copy(pos).sub(shd.p);shd.g.rotation.y=Math.atan2(tmp.x,tmp.z)}}
  for(const e of ents){if(!e.alive)continue;e.g.position.copy(e.p);
   if(e.t==='gong'){e.sw*=Math.pow(.05,dt);const an=e.angry>0,wa=e.warn>0;e.bell.material=an||(wa&&Math.sin(time*(14+(3-e.warn)*8))>0)?M.angry:M.bronze;
    e.inn.rotation.z=Math.sin(time*22)*(e.sw*.45+(an?.25:wa?.12+(3-e.warn)*.05:0));e.inn.position.x=an||wa?(Math.random()-.5)*(an?.15:.06+(3-e.warn)*.03):0;
    e.g.rotation.y=Math.atan2(pos.x-e.p.x,pos.z-e.p.z);e.pips.forEach((p,i)=>p.material=i<e.rings?M.gold:M.dark);continue}
-  if(e.t==='mart'){e.g.rotation.y=Math.atan2(pos.x-e.p.x,pos.z-e.p.z);const q=Math.sin(time*6+e.ph)*.07;e.g.scale.set(1+q,1-q,1+q)}}
+  if(e.t==='mart'){e.g.rotation.y=Math.atan2(pos.x-e.p.x,pos.z-e.p.z);const q=Math.sin(time*6+e.ph)*.07;e.g.scale.set((1+q)*e.s,(1-q)*e.s,(1+q)*e.s)}}
  if(kol){kol.g.position.copy(kol.p);kol.g.rotation.y=Math.atan2(pos.x-kol.p.x,pos.z-kol.p.z);if(kol.st==='mad')kol.g.position.x+=(Math.random()-.5)*.15}
  {const kt=state==='play'&&kol?(kol.st==='count'?String(kol.n):kol.st==='look'?'E!':kol.st==='mad'?'✕':''):state==='play'&&cad&&cad.st==='clock'&&cad.t<=5?String(Math.ceil(cad.t)):'';if(kolE.textContent!==kt)kolE.textContent=kt;kolE.classList.toggle('red',!!kol&&kol.st==='mad')}
  if(beacon){const b=beacon,G=b.g;if(b.st===1)G.ring.material=(time*3|0)%2?M.mint:M.gold;G.ring.rotation.z+=dt*(b.st?1.5:.2);G.gem.rotation.y+=dt*2;G.gem.position.y=1.3+Math.sin(time*3)*.12;}
  for(const q of parts){if(q.life<=0)continue;q.life-=dt;if(q.life<=0){q.m.visible=false;continue}q.v.y-=12*dt;q.m.position.addScaledVector(q.v,dt);q.m.scale.setScalar(.16*q.life/q.max)}
  // HUD
  const inGame=run&&state!=='title';
- if(inGame){const s=`<b>${'♥'.repeat(Math.max(0,run.hp))}</b><i>${'♥'.repeat(Math.max(0,run.maxHp-run.hp))}</i><s>${'◆'.repeat(run.shield)}</s>|${beacon.st===0?`Siyah hediye ${got}/${need}`:beacon.st===1?'Beacon hazır':beacon.st===2?`Sarı hediyeler: ${Math.max(0,beacon.t)|0} sn`:beacon.st===4?`Beyaz kristal ${cel?cel.white:0}/${cel&&cel.cry.length||17}`:'Beacon ışığına gir'}${cad&&cad.st!=='done'?` · Müzik aleti ${cad.n}/6`:''}|Kat ${run.floor} · ${run.gold} sarı hediye · ${run.pts} puan${admin.god||admin.fly||admin.inf||admin.freeze||admin.spd>1||admin.jump>1?' · Admin':''}`;
+ if(inGame){const s=`<b>${'♥'.repeat(Math.max(0,run.hp))}</b><i>${'♥'.repeat(Math.max(0,run.maxHp-run.hp))}</i><s>${'◆'.repeat(run.shield)}</s>|${beacon.st===0?`Siyah hediye ${got}/${need}`:beacon.st===1?'Beacon hazır':beacon.st===2?`Sarı hediyeler: ${Math.max(0,beacon.t)|0} sn`:beacon.st===4?`Beyaz kristal ${cel?cel.white:0}/${cel&&cel.cry.length||17}`:'Beacon ışığına gir'}${cad&&cad.st!=='done'?` · Müzik aleti ${cad.n}/6`:''}|Kat ${run.floor} · ${run.gold} sarı hediye${run.mul>1?' (x'+run.mul+')':''} · ${run.pts} puan${admin.god||admin.fly||admin.inf||admin.freeze||admin.spd>1||admin.jump>1?' · Admin':''}`;
   if(s!==lastHud){lastHud=s;const [a,b,c]=s.split('|');hpE.innerHTML=a;gfE.textContent=b;flE.textContent=c;gfE.classList.toggle('open',beacon.st>0)}
   const it=BLUE.filter(u=>run.blue[u.id]).map(u=>`<span>${u.k?`<kbd>${u.k}</kbd> `:''}${u.n}${u.id==='shoe'?' x'+run.blue.shoe:''}</span>`).join('');
   if(it!==lastIt){lastIt=it;itE.innerHTML=it}}
@@ -1053,6 +1082,7 @@ function animate(dt){
   else if(cad&&cad.st==='alarm')ht='Saat patlıyor! Uzaklaş!';
   else if(cad&&cad.st==='chase'&&!(tmpHT>0))ht=CN()+' kovalıyor! Müzik aletlerini topla ('+cad.n+'/6)'+(run.cls==='agci'?' · halkayı ona getir, E / sol tık: ağ atıp oyala (ağın şimdi sonsuz)':' · Shift ile atılırsan dokunamaz');
   else if(beacon.st===2)ht='Sarı hediyeleri topla, sonra yolun sonundaki ışığa gir: yukarıdan da atlayabilirsin';
+  else if(dice&&dice.st===0&&Math.hypot(pos.x-dice.p.x,pos.z-dice.p.z)<3.4&&Math.abs(pos.y-dice.p.y)<3)ht='Zar · çevirmek için üstüne yürü: 2 ya da 3 katı sarı hediye, 2 ya da 4 canavar, belki de büyük şans!';
   else if(nearPick){const u=nearPick.u;ht=nearPick.kind==='y'?'Sarı eşya · '+u.n+': '+u.d+' (almak için üstüne yürü)':'Mavi eşya · '+u.n+' · '+u.c+' sarı hediye'+(run.gold<u.c?' ('+(u.c-run.gold)+' eksik)':' (satın almak için üstüne yürü)')+': '+u.d}
   else if(tmpHT>0)ht=tmpH;
   else if(cad&&cad.st==='clock')ht='Işık sütunlarındaki müzik aletlerini topla. '+Math.ceil(cad.t)+' saniye içinde bir alet almazsan '+CN()+' uyanır!';
@@ -1125,7 +1155,7 @@ const endP=e=>{if(e.pointerType==='touch'&&TE)return;if(joy&&e.pointerId===joy.i
 addEventListener('pointerup',endP);
 $('#fsB').addEventListener('click',e=>{toggleFs();e.currentTarget.blur()});lobbyB.addEventListener('click',()=>lobby());adminB.addEventListener('click',()=>adminScreen());addEventListener('pointercancel',endP);
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;snd(560,.06,'triangle',.05,840);
- if(d.act==='go')newRun();else if(d.act==='fs')toggleFs();else if(d.act==='settings')setScreen();else if(d.act==='setclose'){if(state==='pause')pauseScreen();else titleScreen()}else if(d.set){const k=d.set;if(k==='assist'||k==='eski'||k==='tog'){SAVE[k]=SAVE[k]?0:1;if(k==='tog'){abOn=false;gr=null}if(k==='eski'&&cad)cadLook(cad)}else if(muted){muted=false;if(!SAVE[k])SAVE[k]=2}else SAVE[k]=(SAVE[k]+2)%3;save();setVol();snd(660,.1,'square',.04);setScreen();const q=ov.querySelector('[data-set='+k+']');if(q)q.focus({preventScroll:true})}else if(d.act==='resume')resume();else if(d.act==='shop')shopScreen();else if(d.act==='lobby'||d.act==='back')lobby();else if(d.act==='reroll')monScreen(1);else if(d.act==='admin')adminScreen();else if(d.act==='admclose')admClose();else if(d.act==='admpw')admPw();else if(d.act==='party')partyScreen();else if(d.act==='pcreate')partyJoin(Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),true);else if(d.act==='pjoin'){const i=ov.querySelector('#pcode');partyJoin(i?i.value:'')}else if(d.act==='pstart')partyStart();else if(d.act==='pleave')partyLeave();else if(d.adm)admAct(d.adm)
+ if(d.act==='go')newRun();else if(d.act==='fs')toggleFs();else if(d.act==='settings')setScreen();else if(d.act==='setclose'){if(state==='pause')pauseScreen();else titleScreen()}else if(d.set){const k=d.set;if(k==='assist'||k==='eski'||k==='tog'){SAVE[k]=SAVE[k]?0:1;if(k==='tog'){abOn=false;gr=null}if(k==='eski'&&cad){cad.look=undefined;cadLook(cad)}}else if(muted){muted=false;if(!SAVE[k])SAVE[k]=2}else SAVE[k]=(SAVE[k]+2)%3;save();setVol();snd(660,.1,'square',.04);setScreen();const q=ov.querySelector('[data-set='+k+']');if(q)q.focus({preventScroll:true})}else if(d.act==='resume')resume();else if(d.act==='shop')shopScreen();else if(d.act==='lobby'||d.act==='back')lobby();else if(d.act==='reroll')monScreen(1);else if(d.act==='admin')adminScreen();else if(d.act==='admclose')admClose();else if(d.act==='admpw')admPw();else if(d.act==='party')partyScreen();else if(d.act==='pcreate')partyJoin(Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),true);else if(d.act==='pjoin'){const i=ov.querySelector('#pcode');partyJoin(i?i.value:'')}else if(d.act==='pstart')partyStart();else if(d.act==='pleave')partyLeave();else if(d.adm)admAct(d.adm)
  else if(d.mon)pickMon(+d.mon);else if(d.cls)clsClick(d.cls)});
 for(const b of document.querySelectorAll('#touch button')){const k=b.dataset.k;
  const down=()=>{if(state!=='play')return;b.classList.add('down');
