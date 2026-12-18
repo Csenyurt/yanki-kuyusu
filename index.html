@@ -153,10 +153,10 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
       <ol>
         <li><b>Her katın başında 3 canavardan birini seç:</b> Göktaşı, Gölge, Kolona ya da Mart. Beğenmezsen Yeniden'e bas.</li>
         <li><b>İki canın var.</b> Her canavar 1 can alır, boşluğa düşmek de 1 can. Yankı kalkanı bir darbeyi emer.</li>
-        <li><b>Siyah hediyeleri topla.</b> %70'i toplanınca yolun sonundaki Beacon hazır olur.</li>
-        <li><b>Beacon'a bas:</b> sarı ışığı yanar ve siyah hediyeler, durdukları yerlerde sarı olarak geri gelir. Süre bitince toplanmayanlar kırılır. İstediğin zaman ışığa girip sonraki kata geç.</li>
+        <li><b>Siyah hediyeleri topla.</b> Ekrandaki sayı tamamlanınca yolun sonundaki Beacon kendiliğinden yanar, basman gerekmez.</li>
+        <li><b>Beacon yanınca:</b> sarı ışığı gökyüzüne uzanır ve siyah hediyeler, durdukları yerlerde sarı olarak geri gelir. Süre bitince toplanmayanlar kırılır. İstediğin zaman ışığa girip sonraki kata geç.</li>
         <li><b>Kat 15 · Death Clock:</b> iskelet kafalı, gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dişlilerden ve yaylardan yapılmış, maskeli bir demir yılan çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir; kovalama sırasında ağı hiç bitmez. Ayarlar'dan eski görünüşüne çevirebilirsin.</li>
-        <li><b>Kat 40 · Celestial:</b> çiçeklerden bir dev, türlü türlü lazer yağdırır ve lazerleri tek vuruşta öldürür. 35. katta seni ziyarete gelir. Beacon'ı açmaya çalışınca onu kapatır. Haritadaki 17 mor kristalin her birinin yanında 10 saniye durup hepsini beyaza çevir.</li>
+        <li><b>Kat 40 · Celestial:</b> çiçeklerden bir dev, türlü türlü lazer yağdırır ve lazerleri tek vuruşta öldürür. 35. katta seni ziyarete gelir. Siyah hediyeleri toplayınca beacon'ı kapatır. Haritadaki 17 mor kristalin her birinin yanında 10 saniye durup hepsini beyaza çevir.</li>
         <li><b>Kontrol noktası:</b> solda bedava bir sarı eşya seçersin, sağdaki mavi eşyaları sarı hediyelerle satın alırsın.</li>
         <li><b>Kolona:</b> geri sayım bitip gözlerini açtığında yeteneğini kullanıyor ol. Kullanmazsan kızarır ve 1 canını alır.</li>
         <li><b>Parti:</b> lobide Parti'ye bas, parti kur ve kodu arkadaşlarına söyle. Onlar kodu girip katılınca aynı haritada birlikte oynarsınız. Ölen oyuncu takım arkadaşını izler (değiştirmek için ekrana tıkla), takım sonraki kata geçince geri döner.</li>
@@ -410,7 +410,7 @@ function build(f){
  const s=next(8,8,2.5,-.5+rnd());const e=addPlat(s.cx,s.top,s.cz,8,1.4,8,'end');bridge(cur,e,s.dx,s.dz);pillars(e);centers.push(new V(s.cx,s.top,s.cz));
  {const bg=new THREE.Group();bg.position.set(s.cx,e.y1,s.cz);world.add(bg);
   const base=mesh(CYL,M.anchor,1.1,.35,1.1,0,.17,0),ring=mesh(TOR,M.anchor,1.25,1.25,.3,0,.36,0),gem=mesh(OCT,M.dark,.4,.4,.4,0,1.3,0),beam=new THREE.Mesh(BEAM,M.beam),core=new THREE.Mesh(BEAMC,M.beamC);
-  ring.rotation.x=Math.PI/2;beam.visible=core.visible=false;bg.add(base,ring,gem,beam,core);
+  ring.rotation.x=Math.PI/2;beam.visible=core.visible=false;beam.scale.set(2.6,1,2.6);core.scale.set(1.6,1,1.6);bg.add(base,ring,gem,beam,core);
   beacon={st:0,t:0,c:new V(s.cx,e.y1,s.cz),e,dx:s.dx,dz:s.dz,tiles:[],fall:[],g:{ring,gem,beam,core}}}
  lowY=minY-22;need=Math.max(1,Math.ceil(gifts.length*.7));
  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const b of boxes){x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1);z0=Math.min(z0,b.z0);z1=Math.max(z1,b.z1)}
@@ -491,7 +491,7 @@ function openBeacon(){const b=beacon,c=b.c;b.st=2;b.left=0;b.g.beam.visible=b.g.
  const blk=gifts.filter(g=>!g.yel);for(const g of blk){if(!g.got){g.got=1;g.g.visible=false}b.tiles.push(addGift(g.o.x,g.o.y,g.o.z,g.under,1))}
  b.t=Math.round(Math.min(75,30+blk.length*1.5));
  puff(tmp.copy(c).setY(c.y+1),40,'y',10);snd(300,1.2,'sawtooth',.06,1400);snd(600,1,'sine',.05,2400);
- banner('BEACON YANDI!',`Siyah hediyeler sarı olarak geri geldi. ${b.t} saniyede topla, sonra beacon'ın ışığına gir`)}
+ banner('BEACON YANDI!',`Siyah hediyeler sarı olarak geri geldi. ${b.t} saniyede topla, sonra yolun sonundaki ışığa gir (yukarıdan da atlayabilirsin)`)}
 function breakTiles(){const b=beacon;b.st=3;let n=0;
  for(const g of b.tiles)if(!g.got){g.got=1;g.g.visible=false;puff(g.p,10,'y',5);n++}
  snd(140,.6,'sawtooth',.08,40);noise(.7,.5,1200,150);shakeT=.3;banner('Süre doldu!',(n?n+' sarı hediye kırıldı. ':'')+'Beacon\'ın ışığına gir: sonraki kat')}
@@ -660,7 +660,7 @@ function makeCad(){const g=new THREE.Group(),clk=new THREE.Group(),ball=new THRE
  // müzik aletleri: yol boyunca eşit aralıklarla
  const rnd=party&&party.seed?mul(party.seed+run.floor*31):Math.random,pf=boxes.filter(b=>b.kind==='plat').sort((a,b)=>a.z0-b.z0);
  for(let i=0;i<6;i++){const b=pf[Math.min(pf.length-1,(i+.25+rnd()*.5)*pf.length/6|0)],x=(b.x0+b.x1)/2+(rnd()<.5?-1:1)*Math.min(1.3,(b.x1-b.x0)/2-.9),z=(b.z0+b.z1)/2+(rnd()<.5?-1:1)*Math.min(1.3,(b.z1-b.z0)/2-.9),o=new THREE.Group(),m=makeIns(i);
-  m.position.y=1.25;m.scale.setScalar(1.15);o.add(m,mesh(CYL,CM.ray,.5,26,.5,0,13,0));o.position.set(x,b.y1,z);world.add(o);cad.ins.push({o,m,k:i,p:new V(x,b.y1+1.1,z),got:0})}}
+  m.position.y=1.6;m.scale.setScalar(1.7);o.add(m,mesh(CYL,CM.ray,.5,26,.5,0,13,0));o.position.set(x,b.y1,z);world.add(o);cad.ins.push({o,m,k:i,p:new V(x,b.y1+1.4,z),got:0})}}
 function cadStart(){makeCad();run.mon='cad';state='play';ov.hidden=true;lock();banner(SAVE.eski?'ESKİ SAAT':'DEATH CLOCK','Kat '+run.floor+' · 6 müzik aletini topla, yoksa saat uyanır!',4200);snd(660,.1,'square',.04);setTimeout(()=>snd(520,.1,'square',.04),400)}
 function cadDut(c,t0){const N=[[0,740,.17],[.3,740,.17]];for(let i=0;i<6;i++)N.push([.62+i*.11,i%2?1175:880,.09]);for(const [t,f,d] of N)celAt(c,t0+t,()=>snd(f,d,'square',.07))}
 function cadAlarm(c){c.st='alarm';c.t=2.8;cadDut(c,0);cadDut(c,1.4);banner('DÜT DÜT DÜDİDÜDİDÜDİ!','Saat patlamak üzere!',2600)}
@@ -675,8 +675,8 @@ function cadAim(h){const c=cad;if(c.st!=='chase'||c.stun>0||c.imm>0||c.p.distanc
  const off=Math.sqrt(Math.max(0,tmp.lengthSq()-al*al));if(off<(SAVE.assist?5:3.4)&&!(h&&h.distance<al-2.2))aim={point:c.p.clone(),box:{kind:'cad'},under:false,cad:1}}
 function cadWeb(){const c=cad;if(!c||c.st!=='chase'||c.stun>0||c.imm>0)return;if(run.fluid<25)return lowPower();run.fluid-=25;lastAb=time;c.stun=3;c.imm=.5;c.lineT=.35;c.v.set(0,0,0);c.web.visible=true;puff(c.p,16,'w',7);snd(1300,.09,'sawtooth',.04,320);snd(240,.4,'triangle',.06,90);say(CN()+' ağa takıldı! 3 saniyen var')}
 function cadUpdate(dt,frz){const c=cad;c.tt+=dt;
- for(const i of c.ins){if(i.got)continue;i.m.rotation.y+=dt*1.6;i.m.position.y=1.25+Math.sin(time*2.5+i.k)*.12;
-  if(c.st!=='done'&&i.p.distanceTo(pos)<1.6){i.got=1;i.o.visible=false;c.n++;addPts(20);puff(i.p,18,'y',6);snd(INN[i.k],.35,'triangle',.07);snd(INN[i.k]*1.5,.35,'sine',.04);
+ for(const i of c.ins){if(i.got)continue;i.m.rotation.y+=dt*1.6;i.m.position.y=1.6+Math.sin(time*2.5+i.k)*.12;
+  if(c.st!=='done'&&i.p.distanceTo(pos)<2.1){i.got=1;i.o.visible=false;c.n++;addPts(20);puff(i.p,18,'y',6);snd(INN[i.k],.35,'triangle',.07);snd(INN[i.k]*1.5,.35,'sine',.04);
    if(c.n>=c.ins.length)cadDone(c);else{if(c.st==='clock')c.t=30;else if(c.st==='chase'&&c.stun<3)c.stun=3;say(INS[i.k]+' alındı! '+c.n+'/6')}}}
  for(const e of c.ev)e.t-=dt;while(c.ev.length&&c.ev[0].t<=0)c.ev.shift().f();
  for(const s of c.sh){s.t-=dt;s.v.y-=GRAV*.7*dt;s.m.position.addScaledVector(s.v,dt);s.m.rotation.x+=dt*s.r;s.m.rotation.z+=dt*s.r*.7;if(s.t<=0)world.remove(s.m);else if(s.t<.5)s.m.scale.multiplyScalar(1-dt*5)}
@@ -796,7 +796,7 @@ function update(dt){
   if(d<1.15){g.got=1;g.g.visible=false;
    if(g.yel){run.gold++;addPts(5);puff(g.p,14,'y',6);snd(1100+run.gold*15,.09,'square',.04,2200)}
    else{got++;run.total++;addPts(10);puff(g.p,14,'k',6);snd(520+got*30,.09,'square',.04,1100);
-    if(got===need&&beacon.st===0){beacon.st=1;banner('Beacon hazır!','Yolun sonundaki beacon\'a bas ve yak');snd(440,.3,'triangle',.06,880)}}}}
+    if(got===need&&beacon.st===0){beacon.st=1;snd(440,.3,'triangle',.06,880)}}}}
  nearPick=null;let nd=2.6;
  for(const k of picks){if(k.taken||Math.abs(pos.y-k.p.y)>1.6)continue;const d=Math.hypot(pos.x-k.p.x,pos.z-k.p.z);if(d<nd){nd=d;nearPick=k}
   k.deny-=dt;
@@ -805,8 +805,8 @@ function update(dt){
    else{if(run.gold<k.u.c){if(k.deny<=0){k.deny=1.5;snd(140,.15,'square',.04)}continue}run.gold-=k.u.c;k.taken=1;k.g.visible=false;applyBlue(k.u.id)}
    puff(k.p,24,k.kind==='y'?'y':'b',7);snd(660,.15,'square',.05,1320);setTimeout(()=>snd(990,.3,'square',.05,1980),120);banner(k.u.n,k.u.d);nearPick=null}}
  for(const f of beacon.fall){f.v-=GRAV*dt;f.m.position.y+=f.v*dt;f.m.rotation.x+=dt*f.r}
- const onB=Math.hypot(pos.x-beacon.c.x,pos.z-beacon.c.z)<1.4&&Math.abs(pos.y-H.y-beacon.c.y)<1.2;
- if(beacon.st===1&&onB){if(cel&&cel.st==='garden')celSeal(cel);else openBeacon()}
+ const onB=Math.hypot(pos.x-beacon.c.x,pos.z-beacon.c.z)<1.5&&pos.y-H.y>beacon.c.y-1.2;
+ if(beacon.st===1){if(cel&&cel.st==='garden')celSeal(cel);else openBeacon()}
  else if(beacon.st===2){beacon.t-=dt;if(!onB)beacon.left=1;else if(beacon.left){puff(pos,30,'y',8);floorDone();return}if(beacon.t<=0)breakTiles()}
  else if(beacon.st===3&&onB){puff(pos,30,'y',8);floorDone()}
 }
@@ -827,7 +827,7 @@ function monScreen(re){state='mon';unlock();const old=offers.map(m=>m.id).sort()
 function pickMon(i){const m=offers[i];if(!m||state!=='mon')return;run.mon=m.id;if(run.floor%40===35)celVisit();
  if(m.id==='kol')makeKol();if(m.id==='mart')for(let k=0;k<Math.min(3,1+(run.floor/4|0));k++)addMart(k);
  if(m.id==='met')metT=4;if(m.id==='shd')addShadow();if(m.id==='gong'){const cand=boxes.filter(b=>b.kind==='plat'&&b.x1-b.x0>=3&&b.z1-b.z0>=3);for(let k=0;k<Math.min(5,2+(run.floor/3|0))&&cand.length;k++)addGong(cand.splice(Math.random()*cand.length|0,1)[0])}
- state='play';ov.hidden=true;lock();banner(`Kat ${run.floor} · ${m.n}`,picks.length?'Soldan bedava bir sarı eşya seç, sağdakileri sarı hediyeyle al. Sonra siyah hediyeleri topla':'Siyah hediyeleri topla, sonra yolun sonundaki beacon\'ı yak')}
+ state='play';ov.hidden=true;lock();banner(`Kat ${run.floor} · ${m.n}`,picks.length?'Soldan bedava bir sarı eşya seç, sağdakileri sarı hediyeyle al. Sonra siyah hediyeleri topla, beacon kendiliğinden yanar':'Siyah hediyeleri topla: sayı tamamlanınca beacon kendiliğinden yanar')}
 const ADM_H='c8l529';let admOK=false;try{admOK=localStorage.getItem('yanki3d-adm')===ADM_H}catch(e){}
 function hstr(t){let h=2166136261>>>0;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}for(let i=0;i<999;i++){h^=h>>>13;h=Math.imul(h,0x5bd1e995)>>>0;h^=h>>>15}return h.toString(36)}
 function admPw(){const i=ov.querySelector('#admpw');if(!i)return;if(hstr(i.value)===ADM_H){admOK=true;try{localStorage.setItem('yanki3d-adm',ADM_H)}catch(e){}admNote='Şifre doğru. Bu cihazda admin paneli artık açık.';adminScreen()}
@@ -837,7 +837,7 @@ function adminScreen(){if(state!=='admin'){prevSt=state;if(state==='play')unlock
  const T=(k,n)=>`<button data-adm="${k}" aria-pressed="${!!admin[k]}">${n}</button>`,A=(k,n,need)=>`<button data-adm="${k}"${need&&!inRun?' disabled':''}>${n}</button>`;
  show(`<div class="card"><h2>Admin paneli</h2><p>${admNote||(inRun?'Oyun duraklatıldı. Kapatınca devam eder.':'Oyun içi seçenekler, oyun sırasında açınca çalışır.')}</p>
  <h4>Oyuncu</h4><div class="adm">${T('god','Ölümsüzlük')}${T('fly','Uçma modu')}${T('inf','Sonsuz yetenek')}${T('freeze','Canavarları dondur')}<button data-adm="spd">Hız: ${admin.spd}x</button><button data-adm="jump">Zıplama: ${admin.jump}x</button></div>
- <h4>Bu oyun</h4><div class="adm">${A('heal','Canları doldur',1)}${A('life','+1 en fazla can',1)}${A('shield','+1 kalkan',1)}${A('gold','+20 sarı hediye',1)}${A('blue','Tüm mavi eşyalar',1)}${A('beacon','Beacon\'ı hazırla',1)}${A('clear','Canavarları kaldır',1)}${A('next','Sonraki kat',1)}${A('skip5','5 kat atla',1)}${A('cad','Death Clock (kat 15)',1)}${A('cel','Celestial (kat 40)',1)}${A('visit','Celestial ziyareti (kat 35)',1)}${A('cryst','Tüm kristalleri beyaz yap',1)}</div>
+ <h4>Bu oyun</h4><div class="adm">${A('heal','Canları doldur',1)}${A('life','+1 en fazla can',1)}${A('shield','+1 kalkan',1)}${A('gold','+20 sarı hediye',1)}${A('blue','Tüm mavi eşyalar',1)}${A('beacon','Beacon\'ı yak',1)}${A('clear','Canavarları kaldır',1)}${A('next','Sonraki kat',1)}${A('skip5','5 kat atla',1)}${A('cad','Death Clock (kat 15)',1)}${A('cel','Celestial (kat 40)',1)}${A('visit','Celestial ziyareti (kat 35)',1)}${A('cryst','Tüm kristalleri beyaz yap',1)}</div>
  <h4>Hesap</h4><div class="adm">${A('pts','+1000 puan')}${A('unlock','Bütün sınıfları aç')}${A('reset',resetArm?'Emin misin? Tekrar bas':'Kayıtları sıfırla')}</div>
  <div class="row"><button data-act="admclose">Kapat</button></div></div>`);admNote=''}
 function admClose(){resetArm=0;if(prevSt==='play'||prevSt==='pause')resume();else titleScreen()}
@@ -850,7 +850,7 @@ function admAct(k){const inRun=!!run&&(prevSt==='play'||prevSt==='pause');if(k!=
  else if(inRun){
   if(k==='heal')run.hp=run.maxHp;else if(k==='life'){run.maxHp++;run.hp=run.maxHp}else if(k==='shield')run.shield++;else if(k==='gold')run.gold+=20;
   else if(k==='blue'){for(const u of BLUE)if(!run.blue[u.id]&&(!u.cls||u.cls===run.cls||u.cls2===run.cls))applyBlue(u.id)}
-  else if(k==='cryst'){if(!cel||!cel.cry.length||cel.st==='sad')admNote=cel&&cel.st==='sad'?'Kristaller zaten beyaz.':'Kristaller daha çıkmadı. Önce kat 40\'ta siyah hediyeleri topla ve beacon\'a bas.';
+  else if(k==='cryst'){if(!cel||!cel.cry.length||cel.st==='sad')admNote=cel&&cel.st==='sad'?'Kristaller zaten beyaz.':'Kristaller daha çıkmadı. Önce kat 40\'ta siyah hediyeleri topla.';
    else{for(const q of cel.cry)if(!q.done){q.done=1;q.k=10;q.m.color.copy(CELW);q.m.emissive.copy(CELWE);puff(tmp.copy(q.p).setY(q.p.y+1.7),12,'w',5)}cel.white=cel.cry.length;cel.near=null;celEnd(cel);admNote='Bütün kristaller beyaz oldu. Paneli kapatınca Celestial özür dileyip gidecek.'}}
   else if(k==='beacon'){got=Math.max(got,need);if(beacon.st===0)beacon.st=1}
   else if(k==='clear'){for(const e of ents){e.alive=0;e.g.visible=false}for(const m of mets)if(!m.done){m.done=1;for(const o of [m.disc,m.ring,m.inner,m.rock])world.remove(o)}
@@ -998,7 +998,7 @@ function animate(dt){
  for(const q of parts){if(q.life<=0)continue;q.life-=dt;if(q.life<=0){q.m.visible=false;continue}q.v.y-=12*dt;q.m.position.addScaledVector(q.v,dt);q.m.scale.setScalar(.16*q.life/q.max)}
  // HUD
  const inGame=run&&state!=='title';
- if(inGame){const s=`<b>${'♥'.repeat(Math.max(0,run.hp))}</b><i>${'♥'.repeat(Math.max(0,run.maxHp-run.hp))}</i><s>${'◆'.repeat(run.shield)}</s>|${beacon.st===0?`Siyah hediye ${got}/${need}${cad&&cad.st!=='done'?` · Müzik aleti ${cad.n}/6`:''}`:beacon.st===1?'Beacon hazır':beacon.st===2?`Sarı hediyeler: ${Math.max(0,beacon.t)|0} sn`:beacon.st===4?`Beyaz kristal ${cel?cel.white:0}/${cel&&cel.cry.length||17}`:'Beacon ışığına gir'}|Kat ${run.floor} · ${run.gold} sarı hediye · ${run.pts} puan${admin.god||admin.fly||admin.inf||admin.freeze||admin.spd>1||admin.jump>1?' · Admin':''}`;
+ if(inGame){const s=`<b>${'♥'.repeat(Math.max(0,run.hp))}</b><i>${'♥'.repeat(Math.max(0,run.maxHp-run.hp))}</i><s>${'◆'.repeat(run.shield)}</s>|${beacon.st===0?`Siyah hediye ${got}/${need}`:beacon.st===1?'Beacon hazır':beacon.st===2?`Sarı hediyeler: ${Math.max(0,beacon.t)|0} sn`:beacon.st===4?`Beyaz kristal ${cel?cel.white:0}/${cel&&cel.cry.length||17}`:'Beacon ışığına gir'}${cad&&cad.st!=='done'?` · Müzik aleti ${cad.n}/6`:''}|Kat ${run.floor} · ${run.gold} sarı hediye · ${run.pts} puan${admin.god||admin.fly||admin.inf||admin.freeze||admin.spd>1||admin.jump>1?' · Admin':''}`;
   if(s!==lastHud){lastHud=s;const [a,b,c]=s.split('|');hpE.innerHTML=a;gfE.textContent=b;flE.textContent=c;gfE.classList.toggle('open',beacon.st>0)}
   const it=BLUE.filter(u=>run.blue[u.id]).map(u=>`<span>${u.k?`<kbd>${u.k}</kbd> `:''}${u.n}${u.id==='shoe'?' x'+run.blue.shoe:''}</span>`).join('');
   if(it!==lastIt){lastIt=it;itE.innerHTML=it}}
@@ -1016,7 +1016,7 @@ function animate(dt){
   else if(cel&&cel.st==='crys')ht='Mor kristallerin yanında 10 saniye dur, hepsini beyaza çevir. Lazerlerden kaç!';
   else if(cad&&cad.st==='alarm')ht='Saat patlıyor! Uzaklaş!';
   else if(cad&&cad.st==='chase'&&!(tmpHT>0))ht=CN()+' kovalıyor! Müzik aletlerini topla ('+cad.n+'/6)'+(run.cls==='agci'?' · halkayı ona getir, E / sol tık: ağ atıp oyala (ağın şimdi sonsuz)':' · Shift ile atılırsan dokunamaz');
-  else if(beacon.st===2)ht='Sarı hediyeleri topla, sonra beacon\'ın ışığına gir';
+  else if(beacon.st===2)ht='Sarı hediyeleri topla, sonra yolun sonundaki ışığa gir: yukarıdan da atlayabilirsin';
   else if(nearPick){const u=nearPick.u;ht=nearPick.kind==='y'?'Sarı eşya · '+u.n+': '+u.d+' (almak için üstüne yürü)':'Mavi eşya · '+u.n+' · '+u.c+' sarı hediye'+(run.gold<u.c?' ('+(u.c-run.gold)+' eksik)':' (satın almak için üstüne yürü)')+': '+u.d}
   else if(tmpHT>0)ht=tmpH;
   else if(cad&&cad.st==='clock')ht='Işık sütunlarındaki müzik aletlerini topla. '+Math.ceil(cad.t)+' saniye içinde bir alet almazsan '+CN()+' uyanır!';
