@@ -173,6 +173,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
         <li><b>Kat 15 · Death Clock:</b> iskelet kafalı, gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dişlilerden ve yaylardan yapılmış, maskeli bir demir yılan çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir; kovalama sırasında ağı hiç bitmez. Ayarlar'dan eski görünüşüne çevirebilirsin.</li>
         <li><b>Kat 40 · Celestial:</b> çiçeklerden bir dev, türlü türlü lazer yağdırır, her vuruş 1 can alır. Bu katta 6 canın olur. Mor küreler çağırır: 3 saniye sonra patlarken içindeysen 1 can gider. Lazer fışkıran siyah toplar da atar, onlara çarpma. 35. katta seni ziyarete gelir. Siyah hediyeleri toplayınca beacon'ı kapatır. Haritadaki 17 mor kristalin her birinin yanında 10 saniye durup hepsini beyaza çevir.</li>
         <li><b>Kontrol noktası:</b> solda bedava bir sarı eşya seçersin, sağdaki mavi eşyaları sarı hediyelerle satın alırsın.</li>
+        <li><b>Mavi pedler:</b> ilk kattan itibaren boşlukta durur, bedavadır. Üstüne basınca seni dümdüz yukarı zıplatır. Mavi eşyalardan Kırmızı ped'i alırsan daha da yükseğe zıplatan pedler gelir.</li>
         <li><b>Kolona:</b> geri sayım bitip gözlerini açtığında yeteneğini kullanıyor ol. Kullanmazsan kızarır ve 1 canını alır.</li>
         <li><b>Parti:</b> lobide Parti'ye bas, parti kur ve kodu arkadaşlarına söyle. Onlar kodu girip katılınca aynı haritada birlikte oynarsınız. Ölen oyuncu takım arkadaşını izler (değiştirmek için ekrana tıkla), takım sonraki kata geçince geri döner.</li>
         <li><b>Puan kazan,</b> marketten yeni sınıflar al. <b>Lobi</b> seni lobiye döndürür, <b>Admin</b> (ya da <kbd>K</kbd>) admin panelini açar.</li>
@@ -248,8 +249,7 @@ const UPS=[
 const BLUE=[
  {id:'air',n:'Çift zıplama',k:'',c:6,d:'Havadayken bir kez daha zıplarsın.'},
  {id:'air3',n:'Üçlü zıplama',k:'',c:10,d:'Havadayken iki kez daha zıplarsın.'},
- {id:'red',n:'Kırmızı ped',k:'',c:8,d:'Her katta boşlukta kırmızı pedler belirir. Üstüne basınca çok yükseğe zıplarsın.'},
- {id:'blue',n:'Mavi ped',k:'',c:8,d:'Her katta boşlukta mavi pedler belirir. Üstüne basınca yukarı ve ileri fırlarsın.'},
+ {id:'red',n:'Kırmızı ped',k:'',c:8,d:'Her katta boşlukta kırmızı pedler belirir. Üstüne basınca mavi pedden çok daha yükseğe zıplarsın.'},
  {id:'orb',n:'Beyaz küre',k:'',c:10,d:'Her katta havada beyaz küreler belirir. Dokununca baktığın yöne uçarsın.'},
  {id:'shoe',n:'Spor ayakkabı',k:'',c:5,d:'Seni hızlandırır. 5 tane alırsan çok hızlanırsın, ama 5 taneden fazla alınmaz.'},
  {id:'belt',n:'Ninja kemeri',k:'R',c:12,cls:'agci',cls2:'planor',d:'Ağcı: R basılı tutunca kendini ağın ucuna hızla çekersin. Planör: süzülürken yukarı bakarsan yükselirsin, ama 4,5 saniye yukarı bakarsan planör bırakılır.'},
@@ -493,9 +493,9 @@ function release(){if(!gr)return;gr=null;const sp=vel.length();if(sp>6){vel.mult
 let stuffN={};
 // pedler ve küreler partide herkeste aynı yerde çıkar (izleyen de görsün diye)
 function spawnStuff(id,cnt){const n=cnt||4*X2(),have=stuffN[id]||0,seed=party&&party.seed,R=seed?mul(party.seed+run.floor*131+({red:1,blue:2,orb:3}[id])*977):Math.random,mine=[];if(seed&&have>=n)return;const tiles=boxes.filter(b=>b.kind==='bridge');if(!tiles.length)return;
- for(let i=0,k=0;i<80&&k<n;i++){const t=tiles[R()*tiles.length|0],a=R()*Math.PI*2,r=Math.max(t.x1-t.x0,t.z1-t.z0)/2+2+R()*2,x=(t.x0+t.x1)/2+Math.cos(a)*r,z=(t.z0+t.z1)/2+Math.sin(a)*r,y=id==='orb'?t.y1+1.6:t.y1-2.5-R()*2.5;
+ for(let i=0,k=0;i<80&&k<n;i++){const t=tiles[R()*tiles.length|0],a=R()*Math.PI*2,r=Math.max(t.x1-t.x0,t.z1-t.z0)/2+2+R()*2,x=(t.x0+t.x1)/2+Math.cos(a)*r,z=(t.z0+t.z1)/2+Math.sin(a)*r,y=id==='orb'?t.y1+1.6:id==='blue'?t.y1-1.8-R()*1.4:t.y1-2.5-R()*2.5;
   const box={x0:x-1,x1:x+1,y0:y-.35,y1:y,z0:z-1,z1:z+1,kind:'pad'};
-  if((seed?[...boxes.filter(b=>b.kind!=='pad'),...mine]:boxes).some(b=>b.x0<box.x1+.6&&b.x1>box.x0-.6&&b.z0<box.z1+.6&&b.z1>box.z0-.6&&b.y0<box.y1+3&&b.y1>box.y0-1))continue;
+  if((seed?[...boxes.filter(b=>b.kind!=='pad'),...mine]:boxes).some(b=>b.x0<box.x1+.6&&b.x1>box.x0-.6&&b.z0<box.z1+.6&&b.z1>box.z0-.6&&b.y0<box.y1+(id==='orb'?3:8)&&b.y1>box.y0-1))continue;
   mine.push(box);if(seed&&k<have){k++;continue}stuffN[id]=(stuffN[id]||0)+1;
   if(id==='orb'){const m=mesh(SPH,M.orb,.6,.6,.6,x,y,z);world.add(m);orbs.push({m,p:new V(x,y,z),cd:0})}
   else{boxes.push(box);const g=new THREE.Group(),bm=mesh(BOX,M.stone,2,.35,2,0,-.175,0);bm.userData.box=box;targets.push(bm);g.add(bm,mesh(CYL,id==='red'?M.redPad:M.bluePad,.85,.1,.85,0,.04,0));
@@ -860,7 +860,7 @@ function update(dt){
    if((gnd.kind==='plat'||gnd.kind==='start'||gnd.kind==='end'||gnd.kind==='bridge')&&pos.x>gnd.x0+.6&&pos.x<gnd.x1-.6&&pos.z>gnd.z0+.6&&pos.z<gnd.z1-.6)safe.copy(pos)}
   prevG=gnd;
   for(const p of pads){p.cd-=dt;if(p.cd>0||gnd!==p.box)continue;
-   const m=run.cls==='avci'?1.35:1;if(p.id==='red')vel.y=22*m;else{const hx=wish.lengthSq()>.01?wish.x:Math.sin(face),hz=wish.lengthSq()>.01?wish.z:Math.cos(face),hl=Math.hypot(hx,hz)||1;vel.x=hx/hl*15*m;vel.z=hz/hl*15*m;vel.y=16*m}
+   const m=run.cls==='avci'?1.35:1;vel.y=(p.id==='red'?22:18.5)*m;
    gnd=prevG=null;p.cd=.4;airT=run.airMax;air=run.air;canDash=1;puff(pos,12,p.id==='red'?'c':'b',6);snd(p.id==='red'?260:330,.3,'square',.05,1100);break}
  }
  if(cl||(gnd&&!gr))run.fluid=Math.min(run.fluidMax,run.fluid+70*dt);
@@ -927,7 +927,7 @@ function mouseToggle(){if(state!=='play'||touchMode)return;if(freeM){mx=my=null;
 function lock(){freeM=freeDrag=false;if(lockFail>2)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{lockFail++})}catch(e){lockFail++}}
 function unlock(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
 function show(h){ov.innerHTML=h;ov.hidden=false;const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
-function mkRun(){const c=SAVE.cls,rh=SAVE.mode==='rahat';return{mode:SAVE.mode,wing:rh?1:0,airMax:rh?5.4:4.5,floor:1,cls:c,maxHp:2,hp:2,air:0,dashMul:1,spd:1,mag:0,shieldMax:0,shield:0,range:rh?36.4:26,reel:1,fluidMax:(c==='planor'?120:100)*(rh?1.2:1),fluid:100,total:0,gold:0,kills:0,pts:0,taken:{},blue:{},cd:{q:0,g:0,c:0},mon:null,mons:{},mul:1,force:null}}
+function mkRun(){const c=SAVE.cls,rh=SAVE.mode==='rahat';return{mode:SAVE.mode,wing:rh?1:0,airMax:rh?5.4:4.5,floor:1,cls:c,maxHp:2,hp:2,air:0,dashMul:1,spd:1,mag:0,shieldMax:0,shield:0,range:rh?36.4:26,reel:1,fluidMax:(c==='planor'?120:100)*(rh?1.2:1),fluid:100,total:0,gold:0,kills:0,pts:0,taken:{},blue:{blue:1},cd:{q:0,g:0,c:0},mon:null,mons:{},mul:1,force:null}}
 function newRun(){run=mkRun();abOn=airOn=false;updTouch();startFloor()}
 function startFloor(){const fc=run.force;resc=lastG=null;leapt=false;build(run.floor);run.force=null;run.mul=1;pos.copy(spawn);safe.copy(spawn);vel.set(0,0,0);gr=cl=gnd=prevG=null;dashT=diveT=0;inv=0;run.shield=run.shieldMax;run.fluid=run.fluidMax;run.mon=null;metOn=0;run.lastUsed=0;godT=0;tStart=time;yaw=Math.PI;pitch=.35;if(run.oldMax){run.maxHp=run.oldMax;run.hp=Math.min(run.hp,run.maxHp);run.oldMax=0}if(run.floor%40===0||fc==='cel'){run.oldMax=run.maxHp;run.maxHp=Math.max(6,run.maxHp);run.hp=run.maxHp;celStart()}else if(run.floor%40===15)cadStart();else monScreen()}
 function monScreen(re){state='mon';unlock();const old=offers.map(m=>m.id).sort().join();
