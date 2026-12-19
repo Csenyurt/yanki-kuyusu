@@ -376,11 +376,11 @@ function addGong(b){const g=new THREE.Group(),inn=new THREE.Group();g.add(inn);w
 function makeKol(){const g=new THREE.Group(),body=mesh(CYL,M.kol,.55,2.4,.55);g.add(body,mesh(TOR,M.dark,.62,.62,.25,0,1.2,0),mesh(TOR,M.dark,.62,.62,.25,0,-1.2,0));
  const cl=[mesh(BOX,M.cream,.2,.04,.04,-.18,.5,.55),mesh(BOX,M.cream,.2,.04,.04,.18,.5,.55)],op=[];
  for(const s of[-1,1])op.push(mesh(SPH,M.cream,.16,.16,.08,s*.18,.5,.53),mesh(SPH,M.dark,.07,.07,.05,s*.18,.5,.61));
- g.add(...cl,...op);g.visible=false;world.add(g);kol={g,body,cl,op,p:new V(),st:'wait',t:3,n:0};setEyes(0)}
+ g.add(...cl,...op);g.visible=false;world.add(g);kol={g,body,cl,op,p:new V(),st:'wait',t:12+Math.random()*6,n:0};setEyes(0)}
 function setEyes(o){for(const m of kol.cl)m.visible=!o;for(const m of kol.op)m.visible=!!o}
 const abilityActive=()=>time-lastAb<.9||!!gr||gliding||diveT>0||(!!SAVE.tog&&abOn);
 function kolPlace(dt,snap){tmp2.set(pos.x-Math.sin(yaw)*5+Math.cos(yaw)*1.8,pos.y+.4,pos.z-Math.cos(yaw)*5-Math.sin(yaw)*1.8);if(snap)kol.p.copy(tmp2);else kol.p.lerp(tmp2,Math.min(1,dt*3))}
-function kolHide(){kol.g.visible=false;kol.st='wait';kol.t=(6+Math.random()*5)*Math.max(.5,1.12-.12*monLv('kol'));kol.body.material=M.kol;setEyes(0)}
+function kolHide(){kol.g.visible=false;kol.st='wait';kol.t=(20+Math.random()*10)*Math.max(.7,1.1-.1*monLv('kol'));kol.body.material=M.kol;setEyes(0)}
 function updKol(dt){const k=kol;k.t-=dt;
  if(k.st==='wait'){if(k.t<=0){k.st='count';k.n=5+(Math.random()*8|0);k.t=1;k.g.visible=true;kolPlace(dt,1);setEyes(0);puff(k.p,16,'w',5);snd(180,.4,'sine',.06,90);banner('Kolona geldi!','Sayı bitince yeteneğini kullan (E)')}return}
  kolPlace(dt);
