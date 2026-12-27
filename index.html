@@ -237,6 +237,7 @@ const CLS=[
  {id:'agci',n:'Ağcı',p:300,e:'ağ sıvısı',c:25,d:'E basılı (havadayken): bir yola, platforma ya da pede ağ at ve sallan, bırakınca hızınla fırla. Ağ asılıyken sıvın yavaşça azalır; boşluğa atarsan daha hızlı, 8 saniyede biter. Havada biraz daha yavaş düşer.'},
  {id:'planor',n:'Planör',p:400,e:'süzülme',c:5,d:'E basılı (havadayken): kanatlarını aç ve süzülerek uç.'},
  {id:'avci',n:'Hazine Avcısı',p:800,e:'mıknatıs',c:35,d:'E: yakındaki hediyeleri kendine çek. Mavi eşyalar iki kat etkili.'},
+ {id:'ruh',n:'Ruh',p:1400,e:'ruh gücü',c:20,d:'E: bedenini taş heykel olarak bırakıp ruh ol: daha hızlı koşar, biraz daha yavaş düşersin ve bir darbeyi emersin. Bedeninden uzaklaştıkça gücün daha hızlı biter, hediye toplama alanın büyür. E: bedenine dön. R (ya da E’ye iki kez): bağ kur; dönerken ruhunun ters yönüne fırlarsın.'},
  {id:'kosucu',n:'Koşucu',p:0,e:'sonsuz koşu',c:0,d:'E basılı: yerde çok hızlı koş. R basılı: havada 4,5 saniye koş, yere değince yenilenir. Yerdeki koşunun gücü sonsuzdur. Koşarken yol mayınları patlar ama sana zarar vermez.'}];
 const UPS=[
  {id:'range',n:'Uzun ağ',d:'Ağın %35 daha uzağa yetişir.',max:2,cls:'agci',a:r=>r.range*=1.35},
@@ -338,6 +339,7 @@ plIn.add(mesh(BOX,M.dark,.5,.2,.12,0,.42,.31));
 plIn.add(mesh(BOX,M.eyeM,.07,.1,.04,-.1,.42,.38),mesh(BOX,M.eyeM,.07,.1,.04,.1,.42,.38));
 const scarf=mesh(TOR,M.coral,.37,.37,.25,0,.15,0);scarf.rotation.x=Math.PI/2;plIn.add(scarf);
 const tail=new THREE.Group();tail.position.set(.12,.15,-.3);tail.add(mesh(BOX,M.coral,.14,.07,.6,0,0,-.3));plIn.add(tail);
+const aura=new THREE.Mesh(CAPS,B(0x9fe8ff,{transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false}));aura.scale.setScalar(1.35);aura.visible=false;plIn.add(aura);
 const shooter=mesh(BOX,M.mint,.14,.14,.24,.42,0,.12);plIn.add(shooter);
 const wing=mesh(BOX,M.coral,2.3,.06,.55,0,.38,-.05);wing.visible=false;plIn.add(wing);
 const wind=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*.22,.28,-.3);for(let i=0;i<3;i++){const f=mesh(SPH,M.cream,.5-i*.09,.06,.16,s*(.5-i*.06),.12-i*.17,0);f.rotation.z=s*(.45-i*.35);g.add(f)}g.visible=false;plIn.add(g);return g});
@@ -437,7 +439,7 @@ function arch(a,dx,dz,hw){const cx=(a.x0+a.x1)/2,cz=(a.z0+a.z1)/2,px=-dz,pz=dx;f
 function underSet(){if(!beacon)return;for(const g of gifts){if(!g.under)continue;if(!SAVE.alt){if(!g.got){g.got=1;g.off=1;g.g.visible=false}}else if(g.off&&(g.yel?beacon.st===2:beacon.st===0)){g.off=0;g.got=0;g.g.visible=true}}
  if(beacon.st===0){need=Math.max(1,Math.ceil(gifts.filter(g=>!g.yel&&!g.off).length*.7));if(got>=need)beacon.st=1}}
 function build(f){
- if(world){scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isPoints){o.geometry.dispose();o.material.dispose()}})}IP=[];IC=[];RD=[];mines=[];stuffN={};world=new THREE.Group();scene.add(world);boxes=[];targets=[];gifts=[];ents=[];picks=[];pads=[];orbs=[];mets=[];shd=null;kol=null;sig=null;cel=null;cad=null;dice=null;inOrb=null;got=0;celE.classList.remove('show');
+ if(world){scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isPoints){o.geometry.dispose();o.material.dispose()}})}IP=[];IC=[];RD=[];mines=[];stuffN={};world=new THREE.Group();scene.add(world);boxes=[];targets=[];gifts=[];ents=[];picks=[];pads=[];orbs=[];mets=[];shd=null;kol=null;sig=null;ghost=null;cel=null;cad=null;dice=null;inOrb=null;got=0;celE.classList.remove('show');
  const rnd=party&&party.seed?mul(party.seed+f*7919):Math.random,centers=[];
  let cur=addPlat(0,0,0,9,1.4,9,'start');pillars(cur);spawn.set(0,cur.y1+H.y+.02,-1.6);
  // kontrol noktası: ışık sütunu
@@ -499,14 +501,29 @@ function say(t){tmpH=t;tmpHT=1.6}
 function lowPower(){snd(140,.12,'square',.04,90);wfE.classList.remove('empty');void wfE.offsetWidth;wfE.classList.add('empty')}
 const fwd=()=>{const hs=Math.hypot(vel.x,vel.z);if(wish.lengthSq()>.01)return tmp2.copy(wish).normalize();if(hs>3)return tmp2.set(vel.x/hs,0,vel.z/hs);return tmp2.set(-Math.sin(yaw),0,-Math.cos(yaw))};
 // sınıf yetenekleri (E)
+// ---- Ruh sınıfı: bedenini taş heykel olarak bırakıp ruh olursun
+let ghost=null;
+function ghostIn(link){if(state!=='play'||ghost||resc)return;if(run.fluid<20)return lowPower();
+ const g=new THREE.Group(),ring=mesh(TOR,M.stone,.42,.42,.42,0,1.35,0);ring.rotation.x=Math.PI/2;g.add(new THREE.Mesh(CAPS,M.stone),ring);g.position.copy(pos);world.add(g);
+ const line=new THREE.Mesh(rope.geometry,B(0x9fe8ff,{transparent:true,opacity:.8}));line.visible=false;world.add(line);
+ ghost={g,line,p:pos.clone(),hit:0,link:!!link,t:time};lastAb=time;puff(pos,18,'w',5);snd(520,.5,'sine',.06,1500);say(link?'Bağlı ruh: dönünce ruhunun ters yönüne fırlarsın':'Ruh oldun! E ile bedenine dön')}
+function ghostLink(){if(!ghost||ghost.link)return;ghost.link=true;snd(700,.2,'triangle',.05,1400);say('Bağ kuruldu: dönünce ruhunun ters yönüne fırlarsın')}
+function ghostBack(){const o=ghost;if(!o)return;ghost=null;const d=tmp2.copy(o.p).sub(pos),L=d.length();puff(pos,16,'w',5);pos.copy(o.p);vel.set(0,0,0);gr=cl=gnd=prevG=null;dashT=diveT=0;inv=Math.max(inv,1);lastAb=time;
+ if(o.link&&L>2){d.normalize();const sp=Math.min(32,10+L*1.1);vel.set(d.x*sp,Math.max(10,d.y*sp+9),d.z*sp);air=run.air;canDash=1;snd(300,.35,'sawtooth',.05,1200)}else snd(1200,.3,'sine',.05,400);
+ world.remove(o.g,o.line);puff(pos,16,'w',5)}
+function ghostKey(alt){if(state!=='play'||run.cls!=='ruh')return;if(!ghost)return ghostIn(alt);if(!ghost.link&&(alt||time-ghost.t<1))return ghostLink();ghostBack()}
+function ghostUpd(dt){if(!ghost)return;const d=pos.distanceTo(ghost.p);lastAb=time;if(!admin.inf)run.fluid-=(7+d*.25)*dt;if(Math.random()<dt*14)puff(tmp2.copy(pos),1,'w',2);if(run.fluid<=0){run.fluid=0;say('Ruh gücün bitti: bedenine döndün');ghostBack()}}
+// Death Clock / Eski Saat kovalarken kanat ve yavaş düşüş yok
+const noWing=()=>!!cad&&cad.st==='chase';
 function abilityDown(){if(state!=='play')return;const c=run.cls;
+ if(c==='ruh')return ghostKey(false);
  if(c==='agci')fire();
  else if(c==='dalgic'){if(run.fluid<34)return lowPower();run.fluid-=34;lastAb=time;const d=fwd();vel.set(d.x*21,9.5,d.z*21);cl=null;gr=null;gnd=null;prevG=null;diveT=.5;face=Math.atan2(d.x,d.z);puff(pos,10,'m',4);snd(220,.25,'sawtooth',.05,900);noise(.3,.25,600,2400)}
  else if(c==='avci'){if(run.fluid<60)return lowPower();run.fluid-=60;lastAb=time;let n=0;for(const g of gifts)if(!g.got&&g.p.distanceTo(pos)<15){g.pull=1;n++}puff(pos,24,'y',9);snd(300,.4,'sine',.06,1200);if(!n)say('Yakında hediye yok')}
  else if(c==='planor'&&gnd)say('Önce zıpla, havadayken E basılı tut')}
 function abilityUp(){if(!SAVE.tog&&run&&run.cls==='agci')release()}
 // Ayarlar: Yetenek aç / kapa. Bir basış açar, ikinci basış kapatır
-function abPress(){if(!SAVE.tog)return abilityDown();if(state!=='play')return;if(run.cls==='agci'){if(gr)release();else abilityDown();return}
+function abPress(){if(!SAVE.tog||(run&&run.cls==='ruh'))return abilityDown();if(state!=='play')return;if(run.cls==='agci'){if(gr)release();else abilityDown();return}
  abOn=!abOn;snd(abOn?520:380,.08,'triangle',.04,abOn?780:260);if(abOn)abilityDown();say(abOn?{dalgic:'Yetenek açık: havada düşmeye başlayınca kendiliğinden fırlarsın',planor:'Yetenek açık: havadayken kendiliğinden süzülürsün',avci:'Yetenek açık: yakındaki hediyeler kendiliğinden gelir',kosucu:'Yetenek açık: yerdeyken hep koşarsın'}[run.cls]:'Yetenek kapalı')}
 function airTog(){if(state!=='play'||run.cls!=='kosucu'||!SAVE.tog)return;airOn=!airOn;snd(airOn?520:380,.08,'triangle',.04,airOn?780:260);say(airOn?'Hava koşusu açık: havadayken hep koşarsın':'Hava koşusu kapalı')}
 function abAuto(){if(!SAVE.tog||!abOn||inOrb)return;const c=run.cls;
@@ -536,12 +553,13 @@ function spawnStuff(id,cnt){const n=cnt||4*X2(),have=stuffN[id]||0,seed=party&&p
   k++}}
 function applyBlue(id){if(id==='shoe'){run.blue.shoe=(run.blue.shoe||0)+1;run.spd+=.15*X2();if(run.blue.shoe===5)run.spd+=.15}else run.blue[id]=1;
  run.air=(run.blue.air3?2:run.blue.air?1:0)*X2();if(id==='red'||id==='blue'||id==='orb')spawnStuff(id);updTouch()}
-function updTouch(){const m={r:'belt'};for(const b of document.querySelectorAll('#touch [data-k]')){const id=m[b.dataset.k];if(id){const k=!!run&&run.cls==='kosucu';b.hidden=!(k||(run&&run.blue[id]&&run.cls==='agci'));b.textContent=k?'Hava':'Çek'}}}
+function updTouch(){const m={r:'belt'};for(const b of document.querySelectorAll('#touch [data-k]')){const id=m[b.dataset.k];if(id){const k=!!run&&run.cls==='kosucu';const u=!!run&&run.cls==='ruh';b.hidden=!(k||u||(run&&run.blue[id]&&run.cls==='agci'));b.textContent=k?'Hava':u?'Bağ':'Çek'}}}
 // hasar
 function hurt(respawn,from,why){
  if(respawn)inOrb=null;
  if(admin.god||godT>0){if(respawn){pos.copy(safe);vel.set(0,0,0)}return}
  if(!respawn&&(inv>0||dashT>0))return;
+ if(ghost){if(!respawn&&!ghost.hit){ghost.hit=1;inv=1.3;puff(pos,20,'w',6);snd(900,.25,'triangle',.06,300);say('Ruhun bir darbeyi emdi!')}else{ghostBack();run.fluid=0;say('Ruhun dağıldı: bedenine döndün')}return}
  if(!(respawn&&inv>0)){if(run.shield>0){run.shield--;snd(900,.15,'triangle',.06,400)}else{run.hp--;snd(160,.25,'sawtooth',.07,60)}}
  inv=1.3;gr=null;cl=null;dashT=0;puff(pos,14,'c',6);frame.classList.add('hit');setTimeout(()=>frame.classList.remove('hit'),180);
  if(run.hp<=0)return die(respawn?'Boşluğa düştün':why||'Canavar seni yakaladı');
@@ -859,15 +877,15 @@ function update(dt){
   if(dashT>0){dashT-=dt;vel.set(dashDir.x*DASHV,0,dashDir.z*DASHV);if(Math.random()<.4)puff(pos,1,'m',.5)}
   else{
    const kos=run.cls==='kosucu';sprint=kos&&!!gnd&&held()&&wish.lengthSq()>.01;airRun=kos&&!gnd&&!gr&&!cl&&airHeld()&&airT>0;if(airRun){airT-=dt;if(airT<=0){say('Hava koşun bitti: yere ya da platforma değince yenilenir');snd(220,.3,'sawtooth',.05,90)}}if(sprint||airRun){lastAb=time;if(Math.random()<dt*26)puff(tmp2.copy(pos).setY(pos.y-.8),1,sprint?'y':'m',2)}
-   const W=!!run.wing&&!gnd,sp=RUN*run.spd*admin.spd*(sprint?2.1:W?1.4:1);
+   const W=!!run.wing&&!gnd,sp=RUN*run.spd*admin.spd*(sprint?2.1:W?1.4:1)*(ghost?1.35:1);
    if(gr){const rd=tmp.copy(pos).sub(gr.p).normalize();tmp2.copy(wish).addScaledVector(rd,-wish.dot(rd));vel.addScaledVector(tmp2,26*dt);const s=vel.length();if(s>32)vel.multiplyScalar(32/s)}
    else if(gnd){const a=Math.min(1,dt*14);vel.x+=(wish.x*sp-vel.x)*a;vel.z+=(wish.z*sp-vel.z)*a}
    else{const hs=Math.hypot(vel.x,vel.z);
     if(hs<=sp+.1){const a=Math.min(1,dt*(W?9:4.5));vel.x+=(wish.x*sp-vel.x)*a;vel.z+=(wish.z*sp-vel.z)*a}
     else{vel.x+=wish.x*sp*3*dt;vel.z+=wish.z*sp*3*dt;const nh=Math.hypot(vel.x,vel.z),k=Math.max(sp,hs-6*dt)/nh;vel.x*=k;vel.z*=k}}
    if(admin.fly){const u=(keys.Space||tch.j?1:0)-(keys.KeyX?1:0),a=Math.min(1,dt*8);vel.y+=(u*10-vel.y)*a;vel.x+=(wish.x*sp*1.6-vel.x)*a;vel.z+=(wish.z*sp*1.6-vel.z)*a;jb=0}
-   else if(run.cls==='agci'&&!gr&&!cl&&!gnd){vel.y=Math.max(vel.y-GRAV*(W?.5:.6)*dt,W?-12:-15);const hs=Math.hypot(vel.x,vel.z),mx=sp*1.15;if(hs>mx){const k=Math.max(mx,hs-4*dt)/hs;vel.x*=k;vel.z*=k}}
-   else vel.y=Math.max(vel.y-GRAV*(W?.72:1)*dt,W?-18:-38);
+   else if(run.cls==='agci'&&!gr&&!cl&&!gnd&&!noWing()){vel.y=Math.max(vel.y-GRAV*(W?.5:.6)*dt,W?-12:-15);const hs=Math.hypot(vel.x,vel.z),mx=sp*1.15;if(hs>mx){const k=Math.max(mx,hs-4*dt)/hs;vel.x*=k;vel.z*=k}}
+   else{const F=W&&!noWing();vel.y=Math.max(vel.y-GRAV*(F?.72:1)*(ghost?.9:1)*dt,F?-18:-38)}
    if(airRun){if(vel.y<0)vel.y=0;const a=Math.min(1,dt*5),t=RUN*run.spd*admin.spd*2;vel.x+=(wish.x*t-vel.x)*a;vel.z+=(wish.z*t-vel.z)*a}
    if(gnd||cl){glOff=false;glUp=0}
    const upK=run.cls==='planor'&&(run.blue.belt||run.blue.ubelt)?clamp((.05-pitch)/.55,0,1):0;
@@ -896,13 +914,15 @@ function update(dt){
    const m=run.cls==='avci'?1.35:1;vel.y=(p.id==='red'?22:18.5)*m;
    gnd=prevG=null;p.cd=.4;airT=run.airMax;air=run.air;canDash=1;puff(pos,12,p.id==='red'?'c':'b',6);snd(p.id==='red'?260:330,.3,'square',.05,1100);break}
  }
- if(cl||(gnd&&!gr))run.fluid=Math.min(run.fluidMax,run.fluid+70*dt);
+ ghostUpd(dt);
+ if(ghost);
+ else if(cl||(gnd&&!gr))run.fluid=Math.min(run.fluidMax,run.fluid+70*dt);
  else if(!gliding&&!gr)run.fluid=Math.min(run.fluidMax,run.fluid+20*dt);
  for(const o of orbs){o.cd-=dt;if(inOrb||o.cd>0||o.p.distanceTo(pos)>1.4)continue;
   inOrb=o;gr=cl=null;dashT=0;air=run.air;canDash=1;puff(o.p,10,'w',4);snd(420,.2,'sine',.05,840)}
  if(inOrb){pos.copy(inOrb.p);vel.set(0,0,0);gnd=prevG=null;gr=cl=null}
  lifeUpd(dt);
- if(pos.y<lowY){if(SAVE.life===2){rescue();return}hurt(true);return}
+ if(pos.y<lowY){if(ghost){ghostBack();run.fluid=0;say('Ruhun boşlukta dağıldı: bedenine döndün');return}if(SAVE.life===2){rescue();return}hurt(true);return}
  // seçilen canavarlar
  const frz=admin.freeze;
  if(metOn&&!frz){metT-=dt;if(metT<=0){metT=Math.max(2.4,Math.max(3.5,8-run.floor*.35)*(1.12-.12*monLv('met')));dropMeteor()}}
@@ -936,7 +956,7 @@ function update(dt){
    if(L<.53+.62*e.s&&time>e.wake){hurt(false,e.p);e.wake=time+2;if(state!=='play')return}}}
  for(const g of gifts){if(g.got)continue;const d=g.p.distanceTo(pos);
   if(g.pull)g.p.lerp(pos,Math.min(1,dt*7));else if(run.mag&&d<run.mag)g.p.lerp(pos,Math.min(1,dt*5));
-  if(d<1.15){g.got=1;g.g.visible=false;
+  if(d<1.15+(ghost?Math.min(2.5,pos.distanceTo(ghost.p)*.08):0)){g.got=1;g.g.visible=false;
    if(g.yel){run.gold+=run.mul;addPts(5);puff(g.p,14,'y',6);snd(1100+run.gold*15,.09,'square',.04,2200)}
    else{got++;run.total++;addPts(10);puff(g.p,14,'k',6);snd(520+got*30,.09,'square',.04,1100);
     if(got===need&&beacon.st===0){beacon.st=1;snd(440,.3,'triangle',.06,880)}}}}
@@ -1164,7 +1184,7 @@ function clsClick(id){const c=CLS.find(c=>c.id===id);if(!c)return;
  if(!SAVE.own.includes(id)){if(SAVE.pts<c.p){snd(140,.15,'square',.04);return shopScreen(`${c.n} için ${c.p-SAVE.pts} puan daha lazım.`)}SAVE.pts-=c.p;SAVE.own.push(id);snd(660,.15,'square',.05,1320)}
  SAVE.cls=id;save();shopScreen()}
 function floorDone(){addPts(50+25*run.floor);run.floor++;SAVE.best=Math.max(SAVE.best,run.floor);save();snd(520,.12,'square',.05,1040);setTimeout(()=>snd(780,.2,'square',.05,1560),110);startFloor()}
-function die(why){if(party&&state==='play'&&others().some(pAlive)){spectate();return}
+function die(why){if(ghost){world.remove(ghost.g,ghost.line);ghost=null}if(party&&state==='play'&&others().some(pAlive)){spectate();return}
  state='dead';run.hp=0;unlock();gr=cl=null;puff(pos,40,'w',9);snd(220,.6,'sawtooth',.06,40);SAVE.best=Math.max(SAVE.best,run.floor);save();
  setTimeout(()=>show(`<div class="card"><h2>${why}</h2><p>Kat <span class="stat">${run.floor}</span> · <span class="stat">${run.total}</span> hediye · <span class="stat">${run.kills}</span> canavar<br>Bu oyunda <span class="stat">${run.pts}</span> puan kazandın · toplam puan <span class="stat">${SAVE.pts}</span></p><div class="row"><button data-act="go">Yeniden dene</button><button class="alt" data-act="settings">Ayarlar</button><button class="alt" data-act="shop">Market</button><button class="alt" data-act="lobby">Lobi</button></div></div>`),600)}
 function pause(){if(state!=='play')return;state='pause';unlock();pauseScreen()}
@@ -1200,7 +1220,7 @@ function animate(dt){
  plIn.rotation.z+=((cl?Math.PI:0)-plIn.rotation.z)*Math.min(1,dt*12);
  plIn.rotation.x+=((diveT>0?1.1:gliding?.25:gr?clamp(mvh*.03,0,.55):0)-plIn.rotation.x)*Math.min(1,dt*8);
  plIn.position.y=gnd?Math.abs(Math.sin(time*14))*Math.min(.12,mvh*.015):0;
- tail.rotation.y=Math.sin(time*10)*.4;tail.rotation.x=clamp(vel.y*.04,-.6,.6);wing.visible=gliding;wind.forEach((g,i)=>{g.visible=!!run&&!!run.wing&&!gliding;g.rotation.y=(i?-1:1)*(gnd||cl?.75:.15+Math.sin(time*13)*.3)});MINM.emissiveIntensity=(time*2.4%1)<.5?1.6:.15;
+ tail.rotation.y=Math.sin(time*10)*.4;tail.rotation.x=clamp(vel.y*.04,-.6,.6);wing.visible=gliding;aura.visible=!!ghost;if(ghost){const l=ghost.line,v=tmp.copy(ghost.p).sub(pos),L=v.length();l.visible=ghost.link&&L>.3;l.position.copy(pos).addScaledVector(v,.5);l.scale.set(1.2,L,1.2);l.quaternion.setFromUnitVectors(UP,v.normalize())}wind.forEach((g,i)=>{g.visible=!!run&&!!run.wing&&!gliding&&!noWing();g.rotation.y=(i?-1:1)*(gnd||cl?.75:.15+Math.sin(time*13)*.3)});MINM.emissiveIntensity=(time*2.4%1)<.5?1.6:.15;
  shooter.visible=!!run&&run.cls==='agci';
  pl.visible=!(inv>0&&(time*14|0)%2)&&state!=='dead'&&state!=='spec';
  lamp.position.set(pos.x,pos.y+1,pos.z);
@@ -1242,7 +1262,7 @@ function animate(dt){
  const inGame=run&&state!=='title';
  if(inGame){const s=`<b>${'♥'.repeat(Math.max(0,run.hp))}</b><i>${'♥'.repeat(Math.max(0,run.maxHp-run.hp))}</i><s>${'◆'.repeat(run.shield)}</s>|${beacon.st===0?`Siyah hediye ${got}/${need}`:beacon.st===1?'Beacon hazır':beacon.st===2?`Sarı hediyeler: ${Math.max(0,beacon.t)|0} sn`:beacon.st===4?`Beyaz kristal ${cel?cel.white:0}/${cel&&cel.cry.length||17}`:'Beacon ışığına gir'}${cad&&cad.st!=='done'?` · Müzik aleti ${cad.n}/6`:''}|Kat ${run.floor}${run.mode!=='std'?' · '+MODES[run.mode].n:''} · ${run.gold} sarı hediye${run.mul>1?' (x'+run.mul+')':''} · ${run.pts} puan${admin.god||admin.fly||admin.inf||admin.freeze||admin.spd>1||admin.jump>1?' · Admin':''}`;
   if(s!==lastHud){lastHud=s;const [a,b,c]=s.split('|');hpE.innerHTML=a;gfE.textContent=b;flE.textContent=c;gfE.classList.toggle('open',beacon.st>0)}
-  const it=BLUE.filter(u=>run.blue[u.id]).map(u=>`<span>${u.k?`<kbd>${u.k}</kbd> `:''}${u.n}${u.id==='shoe'?' x'+run.blue.shoe:''}</span>`).join('')+(SAVE.life?`<span>Hayat kurtarıcı${SAVE.life===2?' · Ultra':''}</span>`:'')+(run.wing?'<span>Rüzgâr kanadı</span>':'')+(run.cls==='kosucu'?'<span><kbd>R</kbd> Hava koşusu</span>':'');
+  const it=BLUE.filter(u=>run.blue[u.id]).map(u=>`<span>${u.k?`<kbd>${u.k}</kbd> `:''}${u.n}${u.id==='shoe'?' x'+run.blue.shoe:''}</span>`).join('')+(SAVE.life?`<span>Hayat kurtarıcı${SAVE.life===2?' · Ultra':''}</span>`:'')+(run.wing?`<span>Rüzgâr kanadı${noWing()?' · kapalı':''}</span>`:'')+(run.cls==='kosucu'?'<span><kbd>R</kbd> Hava koşusu</span>':'');
   if(it!==lastIt){lastIt=it;itE.innerHTML=it}}
  else{hpE.innerHTML=gfE.textContent=flE.textContent='';lastHud='';itE.innerHTML='';lastIt=''}
  topB.hidden=state!=='play'&&state!=='spec';adminB.hidden=setB.hidden=state==='spec';if(!party&&lastPl){lastPl='';plistE.innerHTML=''}wfE.hidden=!inGame;if(inGame){const c=CL();wfi.style.width=(clamp(run.cls==='kosucu'?airT/run.airMax:run.fluid/run.fluidMax,0,1)*100).toFixed(1)+'%';wfE.classList.toggle('low',run.fluid<c.c);const on=!!SAVE.tog&&(abOn||!!gr),wt=(run.cls==='kosucu'&&!gnd&&!cl?(admin.inf?'sonsuz hava koşusu':'hava koşusu '+Math.max(0,airT).toFixed(1)+' sn'):c.e)+(SAVE.tog?on?' · yetenek AÇIK':' · yetenek kapalı':'');if(wfl.textContent!==wt)wfl.textContent=wt;wfl.style.color=on?'var(--mint)':'';tgB.classList.toggle('on',on)}
@@ -1288,7 +1308,7 @@ addEventListener('keydown',e=>{
  if(e.repeat)return;if(e.code==='KeyT'&&!typing&&!e.ctrlKey&&!e.metaKey)toggleFs();keys[e.code]=1;
  if(setOpen()){if(e.code==='KeyO'||e.code==='Escape')closeSet();else if(e.code==='KeyP'&&state==='pause')resume();return}
  if(e.code==='KeyO'&&!typing&&['title','mon','dead','pause'].includes(state)&&!ov.hidden)return openSet();
- if(state==='play'){const c=e.code;if(c==='Space')jb=.13;if(c==='ShiftLeft'||c==='ShiftRight')dashReq=1;if(c==='KeyE')abPress();if(c==='KeyF')clingPress();if(c==='KeyP'||c==='Escape')pause();if(c==='KeyK')adminScreen();if(c==='KeyO')openSet();if(c==='KeyN')mouseToggle();if(c==='KeyR')airTog()}
+ if(state==='play'){const c=e.code;if(c==='Space')jb=.13;if(c==='ShiftLeft'||c==='ShiftRight')dashReq=1;if(c==='KeyE')abPress();if(c==='KeyF')clingPress();if(c==='KeyP'||c==='Escape')pause();if(c==='KeyK')adminScreen();if(c==='KeyO')openSet();if(c==='KeyN')mouseToggle();if(c==='KeyR'){if(run.cls==='ruh')ghostKey(true);else airTog()}}
  else if((state==='title'||state==='dead')&&e.code==='Enter'&&!ov.hidden&&!ov.querySelector('[data-set]')&&!(e.target&&e.target.dataset&&e.target.dataset.mode)){e.preventDefault();newRun()}
  else if(state==='mon'){const i='123'.indexOf(e.key);if(i>=0)pickMon(i);if(e.code==='KeyR')monScreen(1)}
  else if(state==='admin'&&typing&&e.target.id==='admpw'&&e.code==='Enter'){e.preventDefault();admPw()}
@@ -1339,7 +1359,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(d.mode){SAVE.mode=d.mode;save();titleScreen();const q=ov.querySelector('[data-mode='+d.mode+']');if(q)q.focus({preventScroll:true})}else if(d.mon)pickMon(+d.mon);else if(d.cls)clsClick(d.cls)});
 for(const b of document.querySelectorAll('#touch button')){const k=b.dataset.k;
  const down=()=>{if(state!=='play')return;b.classList.add('down');
-  if(k==='j'){jb=.13;tch.j=1}else if(k==='x')dashReq=1;else if(k==='g'){tch.g=1;abPress()}else if(k==='c')clingPress();else if(k==='r'){tch.r=1;airTog()}};
+  if(k==='j'){jb=.13;tch.j=1}else if(k==='x')dashReq=1;else if(k==='g'){tch.g=1;abPress()}else if(k==='c')clingPress();else if(k==='r'){tch.r=1;if(run&&run.cls==='ruh')ghostKey(true);else airTog()}};
  const up=()=>{b.classList.remove('down');if(k==='g'){tch.g=0;if(state==='play')abilityUp()}if(k==='r')tch.r=0;if(k==='j'){tch.j=0;if(vel.y>0&&!gr)vel.y*=.55}};
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='touch'&&TE)return;down()});
  for(const ev of ['pointerup','pointercancel'])b.addEventListener(ev,e=>{if(e.pointerType==='touch'&&TE)return;up()});
