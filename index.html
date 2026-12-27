@@ -170,7 +170,7 @@ ol{margin:0;padding-inline-start:20px;color:var(--mut)}ol li{margin-bottom:6px}o
         <li><b>Beacon yanınca:</b> sarı ışığı gökyüzüne uzanır ve siyah hediyeler, durdukları yerlerde sarı olarak geri gelir. Süre bitince toplanmayanlar kırılır. İstediğin zaman ışığa girip sonraki kata geç.</li>
         <li><b>Modlar:</b> lobide Rahat, Standart ya da Aşırı modu seç. Standart ve Aşırı modda yollarda mayınlar var: basarsan 1 can gider. Koşucu koşarak geçerse mayın patlar ama ona zarar vermez.</li>
         <li><b>Zar:</b> 3. kattan sonra her katın başında bir zar durur. Üstüne yürürsen döner. Sarı hediyeler 2 ya da 3 kat sayılabilir, rastgele 2 ya da 4 canavar gelebilir. Çok şanslıysan Celestial'a ışınlanırsın ya da Eski Saat veya Death Clock gelir. Verdiği her şey sadece o katta sürer. İstemezsen hiç dokunma.</li>
-        <li><b>Kat 15 · Death Clock:</b> iskelet kafalı, gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dişlilerden ve yaylardan yapılmış, maskeli bir demir yılan çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir; kovalama sırasında ağı hiç bitmez. Ayarlar'dan eski görünüşüne çevirebilirsin.</li>
+        <li><b>Kat 15 · Sigil ya da Death Clock:</b> birini seçersin, seçtiğin sonraki katlarda da gelir. <b>Sigil</b> oradan oraya ışınlanır, seni işaretler ve yavaşça seni izleyen dev bir ışın atar; yana doğru koş. <b>Death Clock</b> iskelet kafalı, gri ve siyah bir saat. Haritaya 6 müzik aleti koyar. 30 saniye boyunca hiç alet almazsan saat patlar, içinden dişlilerden ve yaylardan yapılmış, maskeli bir demir yılan çıkar ve bütün aletleri toplayana kadar seni kovalar. Ağcı ona ağ atıp oyalayabilir; kovalama sırasında ağı hiç bitmez. Ayarlar'dan eski görünüşüne çevirebilirsin.</li>
         <li><b>Kat 40 · Celestial:</b> çiçeklerden bir dev, türlü türlü lazer yağdırır, her vuruş 1 can alır. Bu katta 6 canın olur. Mor küreler çağırır: 3 saniye sonra patlarken içindeysen 1 can gider. Lazer fışkıran siyah toplar da atar, onlara çarpma. 35. katta seni ziyarete gelir. Siyah hediyeleri toplayınca beacon'ı kapatır. Haritadaki 17 mor kristalin her birinin yanında 10 saniye durup hepsini beyaza çevir.</li>
         <li><b>Kontrol noktası:</b> solda bedava bir sarı eşya seçersin, sağdaki mavi eşyaları sarı hediyelerle satın alırsın.</li>
         <li><b>Mavi pedler:</b> ilk kattan itibaren boşlukta durur, bedavadır. Üstüne basınca seni dümdüz yukarı zıplatır. Mavi eşyalardan Kırmızı ped'i alırsan daha da yükseğe zıplatan pedler gelir.</li>
@@ -268,7 +268,7 @@ const FREE=CLS.filter(c=>!c.p).map(c=>c.id);for(const k of FREE)if(!SAVE.own.inc
 const save=()=>{try{localStorage.setItem('yanki3d-save',JSON.stringify(SAVE))}catch(e){}};
 const CL=()=>CLS.find(c=>c.id===run.cls);
 // ---- durum
-let kol=null,inOrb=null,cel=null,lastAb=-9,admin={god:0,fly:0,inf:0,freeze:0,spd:1,jump:1},prevSt='title',resetArm=0,admNote='',state='title',run,world,boxes=[],targets=[],gifts=[],ents=[],picks=[],pads=[],orbs=[],mets=[],shd=null,metT=0,beacon=null,got=0,need=1,lowY=-30,time=0,muted=false;
+let kol=null,sig=null,inOrb=null,cel=null,lastAb=-9,admin={god:0,fly:0,inf:0,freeze:0,spd:1,jump:1},prevSt='title',resetArm=0,admNote='',state='title',run,world,boxes=[],targets=[],gifts=[],ents=[],picks=[],pads=[],orbs=[],mets=[],shd=null,metT=0,beacon=null,got=0,need=1,lowY=-30,time=0,muted=false;
 let glUp=0,glOff=false,camD=7,yaw=Math.PI,pitch=.35,effP=.35,inv=0,coy=0,jb=0,dcd=0,dashT=0,diveT=0,canDash=1,air=0,gnd=null,prevG=null,cl=null,gr=null,ropeLen=0,aim=null,face=0,dashReq=0,locked=false,hadLock=false,offers=[],gliding=false,lmb=0,nearPick=null,tmpH='',tmpHT=0,shakeT=0;
 const pos=new V(),vel=new V(),safe=new V(),spawn=new V(),wish=new V(),dashDir=new V(),tmp=new V(),tmp2=new V(),tgt=new V(),UP=new V(0,1,0);
 const keys={},tch={},jv={x:0,y:0};
@@ -304,7 +304,7 @@ function musStep(i,t,md){const k=i&7,bar=(i>>3)&7,c=CHR[bar],L=md==='calm'?.36:m
  if(md==='play'){if(k===0||k===4)kick(t,.2);if(k===2||k===6)nz(t,.09,.045,1900,1300,1,musG);if(k&1)nz(t,.035,.028,8000,7000,1,musG)}
  return L}
 let musI=0,musT=0,musM='';
-function musMode(){if(state!=='play'&&state!=='spec')return 'calm';if(cad&&(cad.st==='alarm'||cad.st==='done'))return '';if((cad&&cad.st==='chase')||(cel&&cel.st==='crys')||ents.some(e=>e.t==='gong'&&e.alive&&e.angry>0))return 'tense';return 'play'}
+function musMode(){if(state!=='play'&&state!=='spec')return 'calm';if(cad&&(cad.st==='alarm'||cad.st==='done'))return '';if((sig&&sig.st)||(cad&&cad.st==='chase')||(cel&&cel.st==='crys')||ents.some(e=>e.t==='gong'&&e.alive&&e.angry>0))return 'tense';return 'play'}
 // Death Clock'un bitmeyen çığlığı: bu oyun için üretilmiş 12 saniyelik dikişsiz ses döngüsü
 let roar=null,roarB=null;
 function roarLoad(){try{const b=atob(ROARD),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ac.decodeAudioData(u.buffer,x=>{roarB=x},()=>{})}catch(e){}}
@@ -388,6 +388,39 @@ function updKol(dt){const k=kol;k.t-=dt;
  if(k.st==='look'){if(abilityActive()){addPts(20);puff(k.p,20,'m',6);snd(660,.2,'triangle',.05,1320);say('Kolona gitti!');kolHide()}
   else if(k.t<=0){k.st='mad';k.t=.9;k.body.material=M.angry;scream();hurt(false,k.p)}}
  else if(k.st==='mad'&&k.t<=0)kolHide()}
+// ---- Sigil: ışınlanır, hedefini işaretler, yavaş dönen uzun bir ışın atar
+const BOSS=[{id:'sig',n:'Sigil',d:'Oradan oraya ışınlanır. Seni mühürle işaretler, birkaç saniye dolar, sonra yavaşça seni takip eden dev bir ışın atar. Değerse 1 canını alır.'},
+ {id:'cad',get n(){return SAVE.eski?'Eski Saat':'Death Clock'},d:'Haritaya 6 müzik aleti koyar. 30 saniye alet almazsan uyanır ve bütün aletleri toplayana kadar seni kovalar.'}];
+let SGM=null;
+function makeSig(){SGM=SGM||{gold:S(0xffc53d,{emissive:0xb36b00,emissiveIntensity:.9,roughness:.3,metalness:.5}),dark:S(0x1a1030,{roughness:.4,metalness:.6}),white:B(0xfff6c8),slit:B(0x140a02),halo:B(0xffb52e,{transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}),beam:B(0xffa318,{transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}),core:B(0xfffbe6,{transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false})};
+ const g=new THREE.Group(),body=new THREE.Group(),mark=new THREE.Group(),r1=new THREE.Group(),r2=new THREE.Group(),sh=new THREE.Group();
+ body.add(mesh(SPH,SGM.white,.7,.7,.45),mesh(SPH,SGM.slit,.13,.52,.1,0,0,.42),mesh(SPH,SGM.halo,1.7,1.7,1.7),r1,r2,sh);
+ r1.add(mesh(TOR,SGM.dark,1.25,1.25,.5),mesh(TOR,SGM.gold,1.12,1.12,.2));r2.add(mesh(TOR,SGM.gold,1.7,1.7,.22));
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;r2.add(turn(mesh(BOX,SGM.dark,.22,.34,.16,Math.cos(a)*1.7,Math.sin(a)*1.7,0),0,0,a))}
+ for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;sh.add(turn(mesh(OCT,SGM.gold,.2,.75,.14,Math.cos(a)*2.35,Math.sin(a)*2.35,0),0,0,a-Math.PI/2))}
+ body.scale.setScalar(1.25);
+ mark.add(turn(mesh(RING,SGM.gold,1.6,1.6,1.6),-Math.PI/2),turn(mesh(RING,SGM.gold,.8,.8,.8,0,.01,0),-Math.PI/2));
+ for(let i=0;i<3;i++){const a=i/3*Math.PI;mark.add(turn(mesh(BOX,SGM.gold,2.5,.05,.07),0,a,0));mark.add(mesh(OCT,SGM.gold,.14,.24,.14,Math.cos(a)*1.6,0,-Math.sin(a)*1.6),mesh(OCT,SGM.gold,.14,.24,.14,-Math.cos(a)*1.6,0,Math.sin(a)*1.6))}
+ const beam=mesh(CYL,SGM.beam,1,90,1),core=mesh(CYL,SGM.core,.35,90,.35),guide=mesh(CYL,SGM.beam,.07,90,.07);
+ g.add(body,mark,beam,core,guide);mark.visible=beam.visible=core.visible=guide.visible=false;world.add(g);
+ return{g,body,mark,r1,r2,sh,beam,core,guide,p:new V(),d:new V(0,0,1),to:new V(),st:0,t:5,hop:0,k:1}}
+// st: 0 geziyor, 1 dolduruyor, 2 ateş
+function sigDraw(o,p,st,d,tp,dt){o.body.position.copy(p);o.body.lookAt(tp);const sp=st===1?4:st===2?7:1;o.r1.rotation.z+=dt*sp;o.r2.rotation.z-=dt*sp*.6;o.sh.rotation.z+=dt*sp*.4;
+ o.mark.visible=st===1;o.mark.position.set(tp.x,tp.y-.5,tp.z);o.mark.rotation.y+=dt*2.5;
+ o.guide.visible=st===1&&(time*14|0)%2===0;o.beam.visible=o.core.visible=st===2;
+ for(const m of [o.beam,o.core,o.guide]){m.position.copy(p).addScaledVector(d,45);m.quaternion.setFromUnitVectors(UPV,d)}
+ const w=.85+Math.sin(time*30)*.08;o.beam.scale.set(w,90,w)}
+function addSig(){sig=makeSig();sig.p.set(pos.x+8,pos.y+7,pos.z+18);sig.to.copy(sig.p)}
+function sigSpot(o){const a=Math.random()*6.283,r=14+Math.random()*7;puff(o.p,18,'y',7);o.p.set(pos.x+Math.cos(a)*r,pos.y+3+Math.random()*5,pos.z+Math.sin(a)*r);puff(o.p,18,'y',7);snd(1500,.12,'sine',.04,300)}
+function updSig(dt,frz){const o=sig,lv=monLv('sig')||1;
+ if(!frz){o.t-=dt;
+  if(o.st===0){o.hop-=dt;if(o.hop<=0&&o.t>.8){o.hop=1.3;sigSpot(o)}
+   if(o.t<=0){o.st=1;o.t=2.6;snd(220,2.4,'sine',.05,880);say('Sigil seni işaretledi!')}}
+  else if(o.st===1){if(o.t>.55)o.d.copy(pos).sub(o.p).normalize();if(o.t<=0){o.st=2;o.t=3.5;noise(1,.7,2400,200);snd(110,3.8,'sawtooth',.06,90);shakeT=.4}}
+  else{tmp.copy(pos).sub(o.p).normalize();const a=o.d.angleTo(tmp),w=Math.min(.36,.25+.025*(lv-1))*(run.mode==='rahat'?.8:1);if(a>1e-4)o.d.lerp(tmp,Math.min(1,w*dt/a)).normalize();
+   if(o.t<=0){o.st=0;o.t=Math.max(3.5,7-lv);o.hop=.4}}}
+ sigDraw(o,o.p,o.st,o.d,pos,dt);
+ if(o.st===2&&o.t<3.45&&!frz){tmp.copy(pos).sub(o.p);const k=clamp(tmp.dot(o.d),0,90);if(tmp.addScaledVector(o.d,-k).length()<1.15)hurt(false,o.p,'Sigil’in ışını seni yaktı')}}
 function addShadow(){const g=new THREE.Group();g.add(new THREE.Mesh(CAPS,M.shade),mesh(BOX,M.eyeC,.07,.1,.04,-.1,.42,.38),mesh(BOX,M.eyeC,.07,.1,.04,.1,.42,.38));g.visible=false;world.add(g);shd={g,trail:[],p:new V(),on:0,start:time}}
 let IP=[],IC=[];
 // merdiven: iki platformun kenarları arasında, platformların genişliğinde basamaklar
@@ -404,7 +437,7 @@ function arch(a,dx,dz,hw){const cx=(a.x0+a.x1)/2,cz=(a.z0+a.z1)/2,px=-dz,pz=dx;f
 function underSet(){if(!beacon)return;for(const g of gifts){if(!g.under)continue;if(!SAVE.alt){if(!g.got){g.got=1;g.off=1;g.g.visible=false}}else if(g.off&&(g.yel?beacon.st===2:beacon.st===0)){g.off=0;g.got=0;g.g.visible=true}}
  if(beacon.st===0){need=Math.max(1,Math.ceil(gifts.filter(g=>!g.yel&&!g.off).length*.7));if(got>=need)beacon.st=1}}
 function build(f){
- if(world){scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isPoints){o.geometry.dispose();o.material.dispose()}})}IP=[];IC=[];RD=[];mines=[];stuffN={};world=new THREE.Group();scene.add(world);boxes=[];targets=[];gifts=[];ents=[];picks=[];pads=[];orbs=[];mets=[];shd=null;kol=null;cel=null;cad=null;dice=null;inOrb=null;got=0;celE.classList.remove('show');
+ if(world){scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isPoints){o.geometry.dispose();o.material.dispose()}})}IP=[];IC=[];RD=[];mines=[];stuffN={};world=new THREE.Group();scene.add(world);boxes=[];targets=[];gifts=[];ents=[];picks=[];pads=[];orbs=[];mets=[];shd=null;kol=null;sig=null;cel=null;cad=null;dice=null;inOrb=null;got=0;celE.classList.remove('show');
  const rnd=party&&party.seed?mul(party.seed+f*7919):Math.random,centers=[];
  let cur=addPlat(0,0,0,9,1.4,9,'start');pillars(cur);spawn.set(0,cur.y1+H.y+.02,-1.6);
  // kontrol noktası: ışık sütunu
@@ -779,7 +812,7 @@ function diceMon(n){const got=[];for(let i=0;i<n;i++){const c=['mart','gong'];if
   if(id==='gong'){const cand=boxes.filter(b=>b.kind==='plat'&&b.x1-b.x0>=3&&b.z1-b.z0>=3&&!ents.some(e=>e.t==='gong'&&Math.abs(e.home.x-(b.x0+b.x1)/2)<.5&&Math.abs(e.home.z-(b.z0+b.z1)/2)<.5));if(cand.length)addGong(cand[Math.random()*cand.length|0]);else id='mart'}
   if(id==='mart'){addMart(i);const e=ents[ents.length-1],a=Math.random()*6.28;e.p.set(pos.x+Math.cos(a)*16,pos.y+3,pos.z+Math.sin(a)*16)}if(id==='kol')makeKol();if(id==='shd')addShadow();if(id==='met'){metOn=1;metT=4}got.push(MON.find(m=>m.id===id).n)}
  const u=[...new Set(got)];return u.map(x=>{const k=got.filter(y=>y===x).length;return x+(k>1?' x'+k:'')}).join(', ')}
-function diceApply(d){const r=d.r;let t=r.d;if(r.k==='x2')run.mul=2;else if(r.k==='x3')run.mul=3;else if(r.k==='m2'||r.k==='m4')t=diceMon(r.k==='m2'?2:4)+' · sadece bu katta';else if(r.k!=='cel'){makeCad();cad.look=r.k==='eski'?1:0;cadLook(cad)}
+function diceApply(d){const r=d.r;let t=r.d;if(r.k==='x2')run.mul=2;else if(r.k==='x3')run.mul=3;else if(r.k==='m2'||r.k==='m4')t=diceMon(r.k==='m2'?2:4)+' · sadece bu katta';else if(r.k!=='cel'&&!cad){makeCad();cad.look=r.k==='eski'?1:0;cadLook(cad)}
  const good=r.f!==2&&r.f!==4;banner(r.n,t,3800);if(r.f===6){msg.classList.add('pur');[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>snd(f,.3,'triangle',.07),i*110));puff(d.p,40,'y',12)}else if(good){snd(660,.15,'square',.05,1320);setTimeout(()=>snd(990,.25,'square',.05,1980),130);puff(d.p,26,'y',9)}else{snd(160,.6,'sawtooth',.08,60);puff(d.p,26,'k',9);shakeT=.3}}
 function diceUpd(dt){const d=dice;d.t-=dt;
  if(d.st===0){if(Math.hypot(pos.x-d.p.x,pos.z-d.p.z)<1.25&&Math.abs(pos.y-H.y-d.p.y)<1.6)diceRoll(d)}
@@ -882,6 +915,7 @@ function update(dt){
   if(time-a.t>=delay-.02&&time-shd.start>3){shd.on=1;shd.p.set(a.x,a.y,a.z)}
   if(shd.on&&shd.p.distanceTo(pos)<.95){hurt(false,shd.p);if(state!=='play')return}}
  if(kol&&!frz){updKol(dt);if(state!=='play')return}
+ if(sig){updSig(dt,frz);if(state!=='play')return}
  if(cel){celUpdate(dt);if(state!=='play')return}
  if(cad){cadUpdate(dt,frz);if(state!=='play')return}
  if(mines.length){mineUpd();if(state!=='play')return}
@@ -929,15 +963,20 @@ function unlock(){try{if(document.pointerLockElement)document.exitPointerLock()}
 function show(h){ov.innerHTML=h;ov.hidden=false;const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
 function mkRun(){const c=SAVE.cls,rh=SAVE.mode==='rahat';return{mode:SAVE.mode,wing:rh?1:0,airMax:rh?5.4:4.5,floor:1,cls:c,maxHp:2,hp:2,air:0,dashMul:1,spd:1,mag:0,shieldMax:0,shield:0,range:rh?36.4:26,reel:1,fluidMax:(c==='planor'?120:100)*(rh?1.2:1),fluid:100,total:0,gold:0,kills:0,pts:0,taken:{},blue:{blue:1},cd:{q:0,g:0,c:0},mon:null,mons:{},mul:1,force:null}}
 function newRun(){run=mkRun();abOn=airOn=false;updTouch();startFloor()}
-function startFloor(){const fc=run.force;resc=lastG=null;leapt=false;build(run.floor);run.force=null;run.mul=1;pos.copy(spawn);safe.copy(spawn);vel.set(0,0,0);gr=cl=gnd=prevG=null;dashT=diveT=0;inv=0;run.shield=run.shieldMax;run.fluid=run.fluidMax;run.mon=null;metOn=0;run.lastUsed=0;godT=0;tStart=time;yaw=Math.PI;pitch=.35;if(run.oldMax){run.maxHp=run.oldMax;run.hp=Math.min(run.hp,run.maxHp);run.oldMax=0}if(run.floor%40===0||fc==='cel'){run.oldMax=run.maxHp;run.maxHp=Math.max(6,run.maxHp);run.hp=run.maxHp;celStart()}else if(run.floor%40===15)cadStart();else monScreen()}
-function monScreen(re){state='mon';unlock();const old=offers.map(m=>m.id).sort().join();
+function startFloor(){const fc=run.force;resc=lastG=null;leapt=false;build(run.floor);run.force=null;run.mul=1;pos.copy(spawn);safe.copy(spawn);vel.set(0,0,0);gr=cl=gnd=prevG=null;dashT=diveT=0;inv=0;run.shield=run.shieldMax;run.fluid=run.fluidMax;run.mon=null;metOn=0;run.lastUsed=0;godT=0;tStart=time;yaw=Math.PI;pitch=.35;if(run.oldMax){run.maxHp=run.oldMax;run.hp=Math.min(run.hp,run.maxHp);run.oldMax=0}if(run.floor%40===0||fc==='cel'){run.oldMax=run.maxHp;run.maxHp=Math.max(6,run.maxHp);run.hp=run.maxHp;celStart()}else monScreen()}
+function bossScreen(){state='mon';unlock();offers=BOSS;
+ show(`<div class="card"><h2>Kat ${run.floor}: Sigil mi, ${BOSS[1].n} mu?</h2><p>Birini seç (1 ya da 2). Seçtiğin, sonraki katlarda da seninle gelir.</p><div class="ups">${offers.map((m,i)=>`<button data-mon="${i}"><b>${i+1}${monLv(m.id)?' · zaten seninle':''}</b>${m.n}<small>${m.d}</small></button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="alt" data-act="settings">Ayarlar</button><button class="alt" data-act="lobby">Lobi</button></div></div>`)}
+function monScreen(re){if(run.floor%40===15){bossScreen();return}state='mon';unlock();const old=offers.map(m=>m.id).sort().join();
  for(let k=0;k<20;k++){offers=[...MON].sort(()=>Math.random()-.5).slice(0,3);if(!re||offers.map(m=>m.id).sort().join()!==old)break}
  show(`<div class="card"><h2>Kat ${run.floor}: canavarını seç</h2><p>${monList().length?`Seninle gelenler: <span class="stat">${monList().join(', ')}</span>. Yanlarına hangisi eklensin?`:'Seninle birlikte hangi canavar olsun? Seçtiğin, sonraki katlarda da seninle gelir.'} (1, 2, 3) Beğenmezsen Yeniden'e bas (R).</p><div class="ups">${offers.map((m,i)=>`<button data-mon="${i}"><b>${i+1}${monLv(m.id)?` · zaten var, x${monLv(m.id)+1} olur ve güçlenir`:''}</b>${m.n}<small>${m.d}</small></button>`).join('')}</div><div class="row" style="margin-top:12px"><button data-act="reroll">Yeniden</button><button class="alt" data-act="settings">Ayarlar</button><button class="alt" data-act="lobby">Lobi</button></div></div>`)}
 // seçilen canavarlar birikir: her katta şimdiye kadar seçilenlerin hepsi gelir, aynısını yine seçersen güçlenir
-const monLv=id=>run&&run.mons[id]||0,monList=()=>MON.filter(m=>monLv(m.id)).map(m=>m.n+(monLv(m.id)>1?' x'+monLv(m.id):''));
-function pickMon(i){const m=offers[i];if(!m||state!=='mon')return;run.mon=m.id;run.mons[m.id]=monLv(m.id)+1;if(run.floor%40===35)celVisit();
+const monLv=id=>run&&run.mons[id]||0,monList=()=>[...MON,...BOSS].filter(m=>monLv(m.id)).map(m=>m.n+(monLv(m.id)>1?' x'+monLv(m.id):''));
+function pickMon(i){const m=offers[i];if(!m||state!=='mon')return;run.mon=m.id;run.mons[m.id]=m.id==='cad'?1:monLv(m.id)+1;if(run.floor%40===35)celVisit();
+ if(monLv('sig'))addSig();if(monLv('cad')){makeCad();if(m.id==='cad'){snd(660,.1,'square',.04);setTimeout(()=>snd(520,.1,'square',.04),400)}}
+ if(run.floor%40!==15){
  if(monLv('kol'))makeKol();if(monLv('mart'))for(let k=0;k<Math.min(7,monLv('mart')+(run.floor/4|0),2+monLv('mart'))+(run.mode==='asiri'?2:0);k++)addMart(k);
  if(monLv('met')){metT=4;metOn=1}if(monLv('shd'))addShadow();if(monLv('gong')){const cand=boxes.filter(b=>b.kind==='plat'&&b.x1-b.x0>=3&&b.z1-b.z0>=3);for(let k=0;k<Math.min(8,4+monLv('gong'),1+monLv('gong')+(run.floor/3|0))&&cand.length;k++)addGong(cand.splice(Math.random()*cand.length|0,1)[0])}
+ }
  state='play';ov.hidden=true;lock();const ml=monList();banner(`Kat ${run.floor} · ${ml.length<3?ml.join(' + '):ml.length+' canavar'}`,(ml.length>2?ml.join(', ')+'. ':'')+(picks.length?'Soldan bedava bir sarı eşya seç, sağdakileri sarı hediyeyle al. Sonra siyah hediyeleri topla, beacon kendiliğinden yanar':'Siyah hediyeleri topla: sayı tamamlanınca beacon kendiliğinden yanar'))}
 const ADM_H='c8l529';let admOK=false;try{admOK=localStorage.getItem('yanki3d-adm')===ADM_H}catch(e){}
 function hstr(t){let h=2166136261>>>0;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}for(let i=0;i<999;i++){h^=h>>>13;h=Math.imul(h,0x5bd1e995)>>>0;h^=h>>>15}return h.toString(36)}
@@ -948,7 +987,7 @@ function adminScreen(){if(state!=='admin'){prevSt=state;if(state==='play')unlock
  const T=(k,n)=>`<button data-adm="${k}" aria-pressed="${!!admin[k]}">${n}</button>`,A=(k,n,need)=>`<button data-adm="${k}"${need&&!inRun?' disabled':''}>${n}</button>`;
  show(`<div class="card"><h2>Admin paneli</h2><p>${admNote||(inRun?'Oyun duraklatıldı. Kapatınca devam eder.':'Oyun içi seçenekler, oyun sırasında açınca çalışır.')}</p>
  <h4>Oyuncu</h4><div class="adm">${T('god','Ölümsüzlük')}${T('fly','Uçma modu')}${T('inf','Sonsuz yetenek')}${T('freeze','Canavarları dondur')}<button data-adm="spd">Hız: ${admin.spd}x</button><button data-adm="jump">Zıplama: ${admin.jump}x</button></div>
- <h4>Bu oyun</h4><div class="adm">${A('heal','Canları doldur',1)}${A('life','+1 en fazla can',1)}${A('shield','+1 kalkan',1)}${A('gold','+20 sarı hediye',1)}${A('blue','Tüm mavi eşyalar',1)}${A('beacon','Beacon\'ı yak',1)}${A('clear','Canavarları kaldır',1)}${A('next','Sonraki kat',1)}${A('skip5','5 kat atla',1)}${A('last','Son direnişi dene',1)}${A('bigm','En büyük Mart\'ı getir',1)}${A('zar','Zar getir',1)}${A('zarl','Şanslı zar getir',1)}${A('cad','Death Clock (kat 15)',1)}${A('cel','Celestial (kat 40)',1)}${A('visit','Celestial ziyareti (kat 35)',1)}${A('cryst','Tüm kristalleri beyaz yap',1)}</div>
+ <h4>Bu oyun</h4><div class="adm">${A('heal','Canları doldur',1)}${A('life','+1 en fazla can',1)}${A('shield','+1 kalkan',1)}${A('gold','+20 sarı hediye',1)}${A('blue','Tüm mavi eşyalar',1)}${A('beacon','Beacon\'ı yak',1)}${A('clear','Canavarları kaldır',1)}${A('next','Sonraki kat',1)}${A('skip5','5 kat atla',1)}${A('last','Son direnişi dene',1)}${A('bigm','En büyük Mart\'ı getir',1)}${A('zar','Zar getir',1)}${A('zarl','Şanslı zar getir',1)}${A('cad','Kat 15: Sigil / Death Clock',1)}${A('cel','Celestial (kat 40)',1)}${A('visit','Celestial ziyareti (kat 35)',1)}${A('cryst','Tüm kristalleri beyaz yap',1)}</div>
  <h4>Hesap</h4><div class="adm">${A('pts','+1000 puan')}${A('unlock','Bütün sınıfları aç')}${A('reset',resetArm?'Emin misin? Tekrar bas':'Kayıtları sıfırla')}</div>
  <div class="row"><button data-act="admclose">Kapat</button></div></div>`);admNote=''}
 let lastNext=0;
@@ -966,7 +1005,7 @@ function admAct(k){const inRun=!!run&&(prevSt==='play'||prevSt==='pause');if(k!=
    else{for(const q of cel.cry)if(!q.done){q.done=1;q.k=10;q.m.color.copy(CELW);q.m.emissive.copy(CELWE);puff(tmp.copy(q.p).setY(q.p.y+1.7),12,'w',5)}cel.white=cel.cry.length;cel.near=null;celEnd(cel);admNote='Bütün kristaller beyaz oldu. Paneli kapatınca Celestial özür dileyip gidecek.'}}
   else if(k==='beacon'){got=Math.max(got,need);if(beacon.st===0)beacon.st=1}
   else if(k==='clear'){for(const e of ents){e.alive=0;e.g.visible=false}for(const m of mets)if(!m.done){m.done=1;for(const o of [m.disc,m.ring,m.inner,m.rock])world.remove(o)}
-   if(shd){shd.g.visible=false;shd=null}if(kol){kol.g.visible=false;kol=null}cadClear();if(cel){celWipe(cel);cel.g.visible=false;for(const k of cel.cry)k.g.visible=false;cel=null;celE.classList.remove('show');if(beacon.st===4){beacon.st=1;beacon.g.beam.material=M.beam}}run.mon=null;metOn=0;admNote='Bu kattaki canavarlar kaldırıldı.'}
+   if(shd){shd.g.visible=false;shd=null}if(kol){kol.g.visible=false;kol=null}cadClear();if(sig){world.remove(sig.g);sig=null}if(cel){celWipe(cel);cel.g.visible=false;for(const k of cel.cry)k.g.visible=false;cel=null;celE.classList.remove('show');if(beacon.st===4){beacon.st=1;beacon.g.beam.material=M.beam}}run.mon=null;metOn=0;admNote='Bu kattaki canavarlar kaldırıldı.'}
   else if(k==='last'){run.shield++;godT=6;admNote='Paneli kapat: iskelet kafası 3 saniye görünecek.';lastNext=1}
   else if(k==='bigm'){addMart(0);const e=ents[ents.length-1];e.n=7;e.s=3.2;e.wake=time+2.5;e.p.set(pos.x-Math.sin(yaw)*15,pos.y+2.5,pos.z-Math.cos(yaw)*15);admNote='En büyük Mart tam karşında! Paneli kapatınca 2,5 saniye sonra kovalamaya başlar.'}
   else if(k==='zar'||k==='zarl'){if(cel||cad)admNote='Boss varken zar getirilemez.';else{if(dice)world.remove(dice.g);const q=boxes.filter(b=>pos.x>b.x0&&pos.x<b.x1&&pos.z>b.z0&&pos.z<b.z1&&b.y1<=pos.y).sort((a,b)=>b.y1-a.y1)[0];const y=q?q.y1:pos.y-H.y;addDice(q?clamp(pos.x-Math.sin(yaw)*2.6,q.x0+.3,q.x1-.3):pos.x,y,q?clamp(pos.z-Math.cos(yaw)*2.6,q.z0+.3,q.z1-.3):pos.z+2,k==='zarl');admNote='Zar yanına geldi. Paneli kapat ve üstüne yürü.'}}
@@ -1026,7 +1065,7 @@ function partyStart(){if(!party)return;if(!party.seed){partyNote='Kurucunun bağ
 const E36=(v,R)=>Math.round((clamp(v,-R,R)+R)/(2*R)*1295).toString(36).padStart(2,'0'),D36=(q,R)=>parseInt(q,36)/1295*2*R-R;
 const CST=['garden','seal','crys','sad','visit','leave'],DST=['clock','alarm','chase','done'];
 function specPack(o){const L=[],add=(t,p,v)=>L.push(t+E36(p.x-o.x,64)+E36(p.y-o.y,64)+E36(p.z-o.z,64)+clamp(Math.round(v)||0,0,1295).toString(36).padStart(2,'0')),near=(a,f)=>a.sort((q,w)=>f(q).distanceTo(pos)-f(w).distanceTo(pos)),B=[];
- if(gr)add('w',gr.p,0);if(cel)add('c',cel.g.position,Math.max(0,CST.indexOf(cel.st)));if(cad)add('d',cad.p,DST.indexOf(cad.st)+(ESK()?4:0)+(cad.stun>0?8:0)+(cad.web.visible?16:0));
+ if(gr)add('w',gr.p,0);if(sig){add('q',tmp2.copy(sig.p).addScaledVector(sig.d,20).clone(),0);add('z',sig.p,sig.st)}if(cel)add('c',cel.g.position,Math.max(0,CST.indexOf(cel.st)));if(cad)add('d',cad.p,DST.indexOf(cad.st)+(ESK()?4:0)+(cad.stun>0?8:0)+(cad.web.visible?16:0));
  if(cel){for(const q of near(cel.orbs.filter(q=>q.st===0),q=>q.p).slice(0,5))add('o',q.p,Math.round(Math.max(0,q.t)*10)*36+q.r*5);for(const q of cel.balls.slice(0,3))add('b',q.p,0);
   for(const l of cel.las){if(l.st>1)continue;tmp.copy(pos).sub(l.a);const k=clamp(tmp.dot(l.d),0,l.len);B.push([tmp2.copy(l.a).addScaledVector(l.d,k).clone(),l])}B.sort((a,b)=>a[0].distanceTo(pos)-b[0].distanceTo(pos))}
  for(const e of ents)if(e.alive&&e.t==='gong'&&(e.angry>0||e.warn>0))add('g',e.p,e.angry>0?2:1);
@@ -1037,9 +1076,10 @@ function specPack(o){const L=[],add=(t,p,v)=>L.push(t+E36(p.x-o.x,64)+E36(p.y-o.
  ['ea','eb','ec','ed'].forEach((k,i)=>r[k]=L.slice(i*3,i*3+3).join(''));['la','lb','lc','ld'].forEach((k,i)=>r[k]=b.slice(i*2,i*2+2).join(''));return r}
 const GH=new Map();let GL=[],specNew=false,specWho='',specTxt='';
 function ghostReset(){GH.clear();GL=[]}
-function ownClear(){for(const e of ents)world.remove(e.g);ents=[];for(const m of mets)for(const o of [m.disc,m.ring,m.inner,m.rock])world.remove(o);mets=[];if(shd){world.remove(shd.g);shd=null}if(kol){world.remove(kol.g);kol=null}celGone();cadClear();if(dice){world.remove(dice.g);dice=null}kolE.textContent='';celE.classList.remove('show')}
+function ownClear(){for(const e of ents)world.remove(e.g);ents=[];for(const m of mets)for(const o of [m.disc,m.ring,m.inner,m.rock])world.remove(o);mets=[];if(shd){world.remove(shd.g);shd=null}if(kol){world.remove(kol.g);kol=null}celGone();cadClear();if(sig){world.remove(sig.g);sig=null}if(dice){world.remove(dice.g);dice=null}kolE.textContent='';celE.classList.remove('show')}
 function celGone(){if(!cel)return;celWipe(cel);world.remove(cel.g);for(const k of cel.cry)world.remove(k.g);cel=null}
 const GMK={
+ z(){const sg=makeSig();return{g:sg.g,sg}},
  m(){addMart(0);return{g:ents.pop().g}},
  g(){addGong(boxes[0]);const e=ents.pop();return{g:e.g,e}},
  k(){const v=kol;makeKol();const k=kol;kol=v;k.g.visible=true;return{g:k.g,k}},
@@ -1053,7 +1093,7 @@ function specSync(t,dt){if(specNew){specNew=false;ownClear()}
  const P=t.P,who=String(t.id);if(who!==specWho){specWho=who;for(const h of GH.values())world.remove(h.g);GH.clear();celGone();cadClear()}
  pos.copy(t.a.g.position);vel.set(0,0,0);gnd=cl=null;const ox=+P.x||0,oy=+P.y||0,oz=+P.z||0,st=q=>typeof q==='string'&&q.length<=32?q:'',k1=Math.min(1,dt*10),seen=new Set(),cnt={};let txt='',rank=9;const say1=(r,x)=>{if(r<rank){rank=r;txt=x}};
  got=P.gc|0;need=Math.max(1,P.gn|0);beacon.st=clamp(P.bs|0,0,4);beacon.t=P.bt|0;beacon.g.beam.visible=beacon.g.core.visible=beacon.st===2||beacon.st===3;
- let hasC=false,hasD=false;
+ let hasC=false,hasD=false;const qa=new V();
  for(const key of ['ea','eb','ec','ed']){const q=st(P[key]);for(let i=0;i+9<=q.length;i+=9){const ty=q[i],x=D36(q.substr(i+1,2),64)+ox,y=D36(q.substr(i+3,2),64)+oy,z=D36(q.substr(i+5,2),64)+oz,v=parseInt(q.substr(i+7,2),36);if(!(isFinite(x)&&isFinite(y)&&isFinite(z)&&isFinite(v)))continue;tgt.set(x,y,z);
    if(ty==='c'){hasC=true;if(!cel){makeCel();cel.g.position.copy(tgt)}const c=cel;c.st=CST[v]||'garden';c.tt+=dt;c.g.position.lerp(tgt,k1);c.g.rotation.y=Math.atan2(pos.x-c.g.position.x,pos.z-c.g.position.z);c.halo.rotation.z+=dt*(v===2?1.2:.4);c.vines.forEach((q,i)=>q.rotation.z=Math.sin(time*1.3+i*2)*.25);
     if(v===2){if(!c.cry.length)celCrystals(c);const mk=P.gc|0;c.white=0;c.cry.forEach((k,i)=>{k.g.rotation.y+=dt;if(mk>>i&1){c.white++;if(!k.done){k.done=1;k.m.color.copy(CELW);k.m.emissive.copy(CELWE)}}})}if(v<3)say1(0,'Celestial ile savaşıyor');continue}
@@ -1062,8 +1102,10 @@ function specSync(t,dt){if(specNew){specNew=false;ownClear()}
     else if(ds===3&&c.st!=='done'){c.st='done';c.tt=0;c.ev=[];c.web.visible=c.blur.visible=false}else if(ds<2&&c.st!=='done')c.st=DST[ds];
     c.t=ds===1?1.4:99;c.stun=v&8?1:0;if(c.st==='chase')c.web.visible=!!(v&16);const bx=c.p.x,by=c.p.y,bz=c.p.z;cadUpdate(dt,c.st==='chase'?1:0);if(cad&&c.st!=='done'){c.p.set(bx,by,bz);if(c.p.distanceTo(tgt)>25)c.p.copy(tgt);else c.p.lerp(tgt,k1)}
     const n=e?'Eski Saat':'Death Clock';if(ds===2)say1(1,n+(e?"'ten":"'tan")+' kaçıyor');else if(ds<2)say1(6,n+' uyanmadan müzik aletlerini topluyor');continue}
+   if(ty==='q'){qa.copy(tgt);continue}
    if(!GMK[ty])continue;const id=ty+(cnt[ty]=(cnt[ty]||0)+1);seen.add(id);let h=GH.get(id);if(!h){h=GMK[ty]();h.p=new V().copy(tgt);GH.set(id,h)}if(h.p.distanceTo(tgt)>14)h.p.copy(tgt);else h.p.lerp(tgt,k1);
    if(ty==='w'){tmp2.copy(h.p).sub(pos);const L=Math.max(.01,tmp2.length());h.g.position.copy(pos).addScaledVector(tmp2,.5);h.g.scale.set(1.3,L,1.3);h.g.quaternion.setFromUnitVectors(UP,tmp2.normalize());continue}
+   if(ty==='z'){h.sg.d.copy(qa).sub(h.p).normalize();sigDraw(h.sg,h.p,v,h.sg.d,pos,dt);if(v)say1(1,"Sigil'in ışınından kaçıyor");continue}
    h.g.position.copy(h.p);const f=Math.atan2(pos.x-h.p.x,pos.z-h.p.z),d=h.p.distanceTo(pos);
    if(ty==='m'){const s1=clamp(v/100,.5,4),q1=Math.sin(time*6)*.07;h.g.rotation.y=f;h.g.scale.set((1+q1)*s1,(1-q1)*s1,(1+q1)*s1);if(d<30)say1(5,"Mart'tan kaçıyor")}
    else if(ty==='g'){h.g.rotation.y=f;h.e.bell.material=v?M.angry:M.bronze;if(v===2)say1(2,"sinirli Gong'dan kaçıyor")}
@@ -1214,6 +1256,7 @@ function animate(dt){
   else if(admin.fly&&!gnd)ht='Uçma modu: Boşluk yukarı, X aşağı';
   else if(cel&&cel.near)ht='Kristal beyaza dönüyor: '+Math.floor(cel.near.k)+' / 10 saniye (uzaklaşırsan kaldığın yerden devam eder)';
   else if(cel&&cel.st==='crys')ht='Mor kristallerin yanında 10 saniye dur, hepsini beyaza çevir. Lazerlerden kaç!';
+  else if(sig&&sig.st&&!(tmpHT>0))ht=sig.st===1?'Sigil dolduruyor: hazır ol!':'Sigil’in ışını! Etrafında yana doğru koş';
   else if(cad&&cad.st==='alarm')ht='Saat patlıyor! Uzaklaş!';
   else if(cad&&cad.st==='chase'&&!(tmpHT>0))ht=CN()+' kovalıyor! Müzik aletlerini topla ('+cad.n+'/6)'+(run.cls==='agci'?' · halkayı ona getir, E / sol tık: ağ atıp oyala (ağın şimdi sonsuz)':' · Shift ile atılırsan dokunamaz');
   else if(beacon.st===2)ht='Sarı hediyeleri topla, sonra yolun sonundaki ışığa gir: yukarıdan da atlayabilirsin';
